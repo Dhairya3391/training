@@ -1,0 +1,37 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# .NET / Visual Studio
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.nupkg
+
+# Node / JS
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Python
+__pycache__/
+*.pyc
+
+# Logs & temp
+*.log
+*.tmp
+
+# Reference material — not tracked (kept locally for learning)
+/guidelines/
+/training-sheet.xlsx
+
+# Agent instruction / doc files — only TODO checklists are tracked
+AGENTS.md
+**/README.md
+!**/TODO.md
