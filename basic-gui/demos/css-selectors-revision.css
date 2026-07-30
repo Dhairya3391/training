@@ -1,0 +1,69 @@
+/* css revision 28/07
+   trying element, class, id, attribute and pseudo selectors
+   simple examples, adding more as i go
+*/
+
+/* element selector - styles every p tag */
+p {
+    color: #333;
+    font-size: 14px;
+}
+
+/* class selector - use on any element, can be reused */
+.box {
+    border: 1px solid #ccc;
+    padding: 10px;
+}
+
+/* id selector - one per page, used for unique elements */
+#main {
+    margin: 0 auto;
+    width: 80%;
+}
+
+/* attribute selector - matches input by its type */
+input[type="text"] {
+    background-color: #eee;
+}
+
+/* attribute selector - link starting with https */
+a[href^="https"] {
+    color: green;
+}
+
+/* pseudo class :hover - when mouse is over the element */
+a:hover {
+    color: red;
+}
+
+/* :first-child - first li inside a list */
+li:first-child {
+    font-weight: bold;
+}
+
+/* :nth-child - every even row, handy for table striping */
+tr:nth-child(even) {
+    background-color: #f2f2f2;
+}
+
+/* :not - all p except the ones with .box class */
+p:not(.box) {
+    margin-bottom: 20px;
+}
+
+/* ::before - adds content before element */
+h2::before {
+    content: ">";
+    margin-right: 5px;
+}
+
+/* ::after - adds content after element */
+.required::after {
+    content: "*";
+    color: red;
+}
+
+/* :focus - when input is clicked / active */
+input:focus {
+    border-color: blue;
+}
