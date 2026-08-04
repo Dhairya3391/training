@@ -9,7 +9,7 @@ portal project. Hours are from the Training Sheet (WH totals).
 ## Day plan (suggested, ~32 WH)
 
 | Days | Focus |
-|------|-------|
+| ------ | ------- |
 | 1–2 | Intro + Workbench, DDL, DML, DQL |
 | 3 | JOINs, aggregates, subqueries, UNION |
 | 4 | Index/Function/Trigger/CTE, stored procedures, Views |
