@@ -1,4 +1,4 @@
-# Notes — .NET Framework vs .NET Core (10/08)
+# Notes — .NET Framework vs .NET Core, C# overview (10/08-11/08)
 
 Quick notes before the actual code in `Demo/`, mostly just so I remember the
 difference next time someone asks "wait which one are we using where".
@@ -17,3 +17,18 @@ difference next time someone asks "wait which one are we using where".
 - Faster releases, this is what `api-net-core/` targets, and also what
   `csharp/Demo` itself will be built against (`net10.0` — checked with
   `dotnet --list-runtimes`, that's what's already installed here).
+
+## C#, quick orientation
+
+- Same language either way, just compiled/run differently depending on
+  which of the two above it's targeting.
+- Been reading through recent-version syntax before writing any actual
+  demo code: primary constructors, collection expressions, `init`-only
+  properties, top-level statements in `Program.cs` (no `Main` method
+  needed). Will actually use these once `Demo/` exists.
+
+## Why this matters for the project
+
+`project/scope.md` lists both a `.net framework api` and a
+`.net core minimal api` in the stack, so at some point there'll be two
+separate API projects and code written for one won't just run in the other.
