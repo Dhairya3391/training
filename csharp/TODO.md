@@ -26,9 +26,9 @@ portal project. Hours are from the Training Sheet (WH/UWH totals).
 
 ### 2. C# Fundamentals (5 WH + 11.5 UWH)
 
-- [ ] History, .NET Framework overview
-- [ ] Scope & Accessibility — public, private, protected, internal
-- [ ] Namespace & Libraries
+- [x] History, .NET Framework overview
+- [x] Scope & Accessibility — public, private, protected, internal
+- [x] Namespace & Libraries
 - [ ] Enumerations (0.5 WH)
 - [ ] DataTable — creating and using (2 WH)
 - [ ] Date / String / Math classes (1 WH)
