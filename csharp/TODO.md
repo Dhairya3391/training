@@ -36,7 +36,7 @@ portal project. Hours are from the Training Sheet (WH/UWH totals).
 
 ### 3. C# Advanced (20 UWH)
 
-- [ ] Types — abstract, sealed classes, interfaces (2 WH)
+- [x] Types — abstract, sealed classes, interfaces (2 WH)
 - [ ] Generics — classes, methods, collections (6 WH)
 - [ ] File System operations in depth (3 WH)
 - [ ] Serialization — JSON, XML (2 WH)
