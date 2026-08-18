@@ -15,17 +15,19 @@ difference next time someone asks "wait which one are we using where".
 - Cross platform, and you can have multiple SDK versions installed side by
   side (`dotnet --list-sdks` shows what's on this machine).
 - Faster releases, this is what `api-net-core/` targets, and also what
-  `csharp/Demo` itself will be built against (`net10.0` — checked with
-  `dotnet --list-runtimes`, that's what's already installed here).
+  `csharp/Demo` itself is built against (`net10.0` — checked with
+  `dotnet --list-runtimes`, that's what was already installed here).
 
 ## C#, quick orientation
 
 - Same language either way, just compiled/run differently depending on
   which of the two above it's targeting.
-- Been reading through recent-version syntax before writing any actual
-  demo code: primary constructors, collection expressions, `init`-only
-  properties, top-level statements in `Program.cs` (no `Main` method
-  needed). Will actually use these once `Demo/` exists.
+- Newer syntax I used in `Demo/` that I hadn't seen before: primary
+  constructors (`Developer(string name) : Employee(name)` right on the
+  class line instead of writing out a constructor body), collection
+  expressions (`[new Developer(...), new TeamLead(...)]`), `init`-only
+  properties, and top-level statements in `Program.cs` (no `Main` method,
+  the file just runs top to bottom).
 
 ## Why this matters for the project
 

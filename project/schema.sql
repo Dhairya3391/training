@@ -1,6 +1,8 @@
 -- ===========================================================
 -- Project 6 : Developer Contribution & 360° Appraisal Portal
 -- Base schema draft : 31/07
+-- (13/08 - reformatted keywords to uppercase, matches the query
+-- rules doc from the guidelines pack. no logic changed.)
 --
 -- How it maps to the portal:
 --   employee      -> org chart (devextreme treeview), hierarchy roles
@@ -16,7 +18,7 @@
 --   Indexes added at the end, after the tables are ready.
 -- ===========================================================
 
-use appraisal_portal;
+USE appraisal_portal;
 
 
 -- -----------------------------------------------------------
@@ -24,15 +26,15 @@ use appraisal_portal;
 -- ManagerId points at the manager's row in this same table,
 -- so the whole reporting chain is just self joins.
 -- -----------------------------------------------------------
-create table employee (
-    id        int auto_increment primary key,
-    name      varchar(100) not null,
-    email     varchar(100) not null unique,
-    role      enum ('JrDeveloper', 'SrDeveloper', 'TeamLead',
+CREATE TABLE employee (
+    id        INT AUTO_INCREMENT PRIMARY KEY,
+    name      VARCHAR(100) NOT NULL,
+    email     VARCHAR(100) NOT NULL UNIQUE,
+    role      ENUM ('JrDeveloper', 'SrDeveloper', 'TeamLead',
                     'AssistantProjectLead', 'ProjectLead',
-                    'ProjectArchitect') not null,
-    managerId int null,
-    foreign key (managerId) references employee (id)
+                    'ProjectArchitect') NOT NULL,
+    managerId INT NULL,
+    FOREIGN KEY (managerId) REFERENCES employee (id)
 );
 
 
@@ -41,12 +43,12 @@ create table employee (
 -- concerns (username, password) are not the same as a person.
 -- A row exists here only if the employee can log in.
 -- -----------------------------------------------------------
-create table appUser (
-    id           int auto_increment primary key,
-    employeeId   int not null,
-    username     varchar(50) not null unique,
-    passwordHash varchar(255) not null,
-    foreign key (employeeId) references employee (id)
+CREATE TABLE appUser (
+    id           INT AUTO_INCREMENT PRIMARY KEY,
+    employeeId   INT NOT NULL,
+    username     VARCHAR(50) NOT NULL UNIQUE,
+    passwordHash VARCHAR(255) NOT NULL,
+    FOREIGN KEY (employeeId) REFERENCES employee (id)
 );
 
 
@@ -57,12 +59,12 @@ create table appUser (
 -- it only ever holds a true/false flag, an int would just be
 -- wasted space.
 -- -----------------------------------------------------------
-create table reviewPeriod (
-    id           int auto_increment primary key,
-    quarterLabel varchar(20) not null,
-    startDate    date not null,
-    endDate      date not null,
-    isLocked     boolean not null default false
+CREATE TABLE reviewPeriod (
+    id           INT AUTO_INCREMENT PRIMARY KEY,
+    quarterLabel VARCHAR(20) NOT NULL,
+    startDate    DATE NOT NULL,
+    endDate      DATE NOT NULL,
+    isLocked     BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 
@@ -73,18 +75,18 @@ create table reviewPeriod (
 -- range join on every period report - a little duplication,
 -- but the report queries stay fast.
 -- -----------------------------------------------------------
-create table contribution (
-    id           int auto_increment primary key,
-    developerId  int not null,
-    workType     enum ('Development', 'Testing', 'Documentation',
-                       'Design', 'Other') not null,
-    effort       decimal (5,2) not null default 0 check (effort >= 0),
-    workDate     date not null,
-    evidenceLink varchar(255) null,
-    periodId     int not null,
-    createdAt    timestamp not null default current_timestamp,
-    foreign key (developerId) references employee (id),
-    foreign key (periodId) references reviewPeriod (id)
+CREATE TABLE contribution (
+    id           INT AUTO_INCREMENT PRIMARY KEY,
+    developerId  INT NOT NULL,
+    workType     ENUM ('Development', 'Testing', 'Documentation',
+                       'Design', 'Other') NOT NULL,
+    effort       DECIMAL (5,2) NOT NULL DEFAULT 0 CHECK (effort >= 0),
+    workDate     DATE NOT NULL,
+    evidenceLink VARCHAR(255) NULL,
+    periodId     INT NOT NULL,
+    createdAt    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (developerId) REFERENCES employee (id),
+    FOREIGN KEY (periodId) REFERENCES reviewPeriod (id)
 );
 
 
@@ -96,18 +98,18 @@ create table contribution (
 -- while reviewing optimizations (got the tip from ai). a 1-to-5
 -- scale, an int would just hold more than we ever store.
 -- -----------------------------------------------------------
-create table review (
-    id             int auto_increment primary key,
-    fromEmployeeId int not null,
-    toEmployeeId   int not null,
-    direction      enum ('Upward', 'Downward', 'Peer') not null,
-    comment        text null,
-    rating         tinyint not null check (rating between 1 and 5),
-    periodId       int not null,
-    createdAt      timestamp not null default current_timestamp,
-    foreign key (fromEmployeeId) references employee (id),
-    foreign key (toEmployeeId) references employee (id),
-    foreign key (periodId) references reviewPeriod (id)
+CREATE TABLE review (
+    id             INT AUTO_INCREMENT PRIMARY KEY,
+    fromEmployeeId INT NOT NULL,
+    toEmployeeId   INT NOT NULL,
+    direction      ENUM ('Upward', 'Downward', 'Peer') NOT NULL,
+    comment        TEXT NULL,
+    rating         TINYINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    periodId       INT NOT NULL,
+    createdAt      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (fromEmployeeId) REFERENCES employee (id),
+    FOREIGN KEY (toEmployeeId) REFERENCES employee (id),
+    FOREIGN KEY (periodId) REFERENCES reviewPeriod (id)
 );
 
 
@@ -117,11 +119,11 @@ create table review (
 -- columns get their own index automatically, so only the
 -- extra lookups are added here.
 -- -----------------------------------------------------------
-alter table employee
-    add index idxEmployeeManager (managerId);
+ALTER TABLE employee
+    ADD INDEX idxEmployeeManager (managerId);
 
-alter table reviewPeriod
-    add index idxReviewPeriodDates (startDate, endDate);
+ALTER TABLE reviewPeriod
+    ADD INDEX idxReviewPeriodDates (startDate, endDate);
 
-alter table contribution
-    add index idxContributionDate (workDate);
+ALTER TABLE contribution
+    ADD INDEX idxContributionDate (workDate);

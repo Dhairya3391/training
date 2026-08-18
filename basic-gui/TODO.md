@@ -87,6 +87,10 @@ portal project. Hours are from the Training Sheet (WH totals).
 
 - [ ] Complete demo
 
+`demos/js-events-promise.js` renamed to match the gui guidelines doc (13/08):
+PascalCase function names, full-word camelCase variables (no `btn`/`c`
+abbreviations). Same rules apply once the jQuery topics below get built.
+
 ## Link to project
 
 - [ ] Login page (HTML + CSS + Bootstrap)

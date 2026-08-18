@@ -1,7 +1,16 @@
 namespace AppraisalPortal.Training.Oop.Interfaces;
 
+/// <summary>
+/// Runs the interface demo and prints the result to the console.
+/// </summary>
 public static class InterfaceDemo
 {
+    #region Public Methods
+
+    /// <summary>
+    /// Purpose: entry point for this topic's demo, called once from
+    /// Program.cs. Not called from a GUI - console training demo only.
+    /// </summary>
     public static void Run()
     {
         Console.WriteLine("== Interfaces ==");
@@ -14,4 +23,6 @@ public static class InterfaceDemo
 
         Console.WriteLine();
     }
+
+    #endregion
 }

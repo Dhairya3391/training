@@ -58,10 +58,14 @@ portal project. Hours are from the Training Sheet (WH totals, ~34).
 - [ ] Demo as per definition provided
 - [ ] Postman collection
 
+See `NOTES.md` for the Web API Design Guidelines notes (plural/versioned
+routes, status codes, filters) - applies once any of the below gets built.
+
 ## Link to project
 
-- [ ] Contributions API — POST/GET contributions (CRUD, developer, type, effort,
-      date, evidence link)
+- [ ] Contributions API — `/api/v1/contributions` (plural, versioned) —
+      POST/GET contributions (CRUD, developer, type, effort, date,
+      evidence link)
 - [ ] Reviews API — submit + list reviews (from/to/direction/rating/period)
 - [ ] JWT auth — login endpoint + `[Authorize]` on protected routes
 - [ ] Role-aware access (Jr/Sr/TL/APL/PL/PA) — authorization logic

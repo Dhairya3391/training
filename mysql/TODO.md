@@ -25,32 +25,32 @@ portal project. Hours are from the Training Sheet (WH totals).
 
 ### 2. DDL
 
-- [ ] CREATE, ALTER, DROP tables
+- [x] CREATE, ALTER, DROP tables
 
 ### 3. DML
 
-- [ ] INSERT, UPDATE, DELETE rows
+- [x] INSERT, UPDATE, DELETE rows
 
 ### 4. DQL
 
-- [ ] SELECT, WHERE, ORDER BY
-- [ ] GROUP BY, HAVING
+- [x] SELECT, WHERE, ORDER BY
+- [x] GROUP BY, HAVING
 
 ### 5. JOINs
 
-- [ ] INNER JOIN with examples
-- [ ] LEFT JOIN with examples
-- [ ] RIGHT JOIN with examples
+- [x] INNER JOIN with examples
+- [x] LEFT JOIN with examples
+- [x] RIGHT JOIN with examples
 
 ### 6. Aggregate Functions
 
-- [ ] SUM, COUNT, AVG, MIN, MAX
-- [ ] IFNULL
+- [x] SUM, COUNT, AVG, MIN, MAX
+- [x] IFNULL
 
 ### 7. Subqueries (5 WH)
 
-- [ ] Nested queries
-- [ ] Correlated subqueries
+- [x] Nested queries
+- [x] Correlated subqueries
 
 ### 8. Unions
 
@@ -58,16 +58,16 @@ portal project. Hours are from the Training Sheet (WH totals).
 
 ### 9. Index, Function, Trigger, CTE (4 WH)
 
-- [ ] Index
+- [x] Index
 - [ ] Function
 - [ ] Trigger
-- [ ] CTE
+- [x] CTE
 
 ### 10. Stored Procedure (6 WH)
 
-- [ ] Cursor
-- [ ] TempTable
-- [ ] Prepare Statement
+- [x] Cursor
+- [x] TempTable
+- [x] Prepare Statement
 
 ### 11. Views (15 UWH)
 
@@ -91,9 +91,13 @@ portal project. Hours are from the Training Sheet (WH totals).
 
 ## Link to project
 
-- [ ] Write `schema.sql` for the portal: `employee` (self-referential, 6 roles),
+- [x] Write `schema.sql` for the portal: `employee` (self-referential, 6 roles),
       `contribution`, `review`, `review_period`, `user`
-- [ ] Query: quarterly appraisal report — JOIN contributions + all review
+- [x] Query: quarterly appraisal report — JOIN contributions + all review
       directions, GROUP BY employee per quarter
-- [ ] Index date columns used for quarter filtering
-- [ ] Show CTE/recursive query for the org chain
+- [x] Index date columns used for quarter filtering
+- [x] Show CTE/recursive query for the org chain
+
+See `project/demo/` — full runnable walkthrough of the above (01_Database
+through 11_Stored_Procedure), verified against the mysql-appraisal
+container. `project/demo/FLOW.md` has the folder-by-folder breakdown.

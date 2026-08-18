@@ -27,7 +27,7 @@ portal project. Hours are from the Training Sheet (WH totals, ~49).
 
 ### 1. Introduction (2 WH)
 
-- [ ] Introduction to .NET Core
+- [x] Introduction to .NET Core
 - [ ] How .NET processes request/response
 
 ### 2. Security (3 WH)
@@ -79,9 +79,13 @@ portal project. Hours are from the Training Sheet (WH totals, ~49).
 
 - [ ] Complete demo as per definition provided
 
+See `NOTES.md` for the Web API Design Guidelines notes (plural/versioned
+routes, status codes, filters) - applies once any of the below gets built.
+
 ## Link to project
 
-- [ ] Minimal API for contributions + reviews (MapGet/MapPost)
+- [ ] Minimal API for contributions + reviews — `/api/v1/contributions`,
+      `/api/v1/reviews` (plural, versioned) (MapGet/MapPost)
 - [ ] JWT auth with role claims — authorize per role
 - [ ] DI for the data/repository services (Scoped)
 - [ ] Custom middleware for logging / correlation ID

@@ -22,14 +22,14 @@ portal project. Hours are from the Training Sheet (WH/UWH totals).
 ### 1. Introduction (2 WH)
 
 - [ ] Visual Studio 2022 overview
-- [ ] Programming Guideline & Commenting
+- [x] Programming Guideline & Commenting
 
 ### 2. C# Fundamentals (5 WH + 11.5 UWH)
 
 - [x] History, .NET Framework overview
 - [x] Scope & Accessibility — public, private, protected, internal
 - [x] Namespace & Libraries
-- [ ] Enumerations (0.5 WH)
+- [x] Enumerations (0.5 WH)
 - [ ] DataTable — creating and using (2 WH)
 - [ ] Date / String / Math classes (1 WH)
 - [ ] File Operations — basic read/write (1 WH)
@@ -52,6 +52,11 @@ portal project. Hours are from the Training Sheet (WH/UWH totals).
 ### 4. TEST — Complete Demo (14 WH + 35 UWH)
 
 - [ ] Complete demo as per definition provided
+
+`Demo/` follows the company C# guidelines from the guidelines pack (13/08) -
+`#region` structure (Private Members / Public Properties / Constructors /
+Public Methods / Private Methods), `///` doc comments on public members,
+`enm`-prefixed enum naming. See `NOTES.md` for the .NET Framework/Core notes.
 
 ## Link to project
 
