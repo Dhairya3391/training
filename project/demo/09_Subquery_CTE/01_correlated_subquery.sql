@@ -8,8 +8,9 @@
 
 USE appraisal_portal;
 
--- normal subquery : who logged more effort than the average developer
--- (the innermost query runs once, its result gets reused for the compare)
+-- normal subquery : who logged more total effort than khushi (id 6, a
+-- newer joiner) - the innermost SELECT runs once, its result gets reused
+-- by HAVING for every group in the outer query
 SELECT name
 FROM employee
 WHERE id IN (
@@ -17,12 +18,7 @@ WHERE id IN (
     FROM contribution
     GROUP BY developerId
     HAVING SUM(effort) > (
-        SELECT AVG(totalEffort)
-        FROM (
-            SELECT SUM(effort) AS totalEffort
-            FROM contribution
-            GROUP BY developerId
-        ) AS perDeveloperTotals
+        SELECT SUM(effort) FROM contribution WHERE developerId = 6
     )
 );
 

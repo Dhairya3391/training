@@ -1,17 +1,15 @@
 -- ===========================================================
 -- 10_Appraisal_Report : 01_quarterly_appraisal_report.sql
--- 13/08 - this is basically the whole point of the schema : one
--- report per developer per quarter, effort + all 3 review
--- directions rolled together.
+-- the report the schema exists for : one row per developer per
+-- quarter, effort logged + all 3 review directions rolled
+-- together.
 --
--- first attempt just joined employee -> contribution -> review
--- straight up and the totals came out way too high. took me a
--- bit to figure out why : if a dev has 3 contributions and 3
--- reviews in a quarter, that join gives 9 rows, so SUM(effort)
--- counts each contribution 3 times. fix is to SUM each table on
--- its own first (subquery), THEN join those already-summed
--- results together, so it's max one row per dev per quarter on
--- both sides before they meet.
+-- watch out : joining employee -> contribution -> review
+-- directly multiplies rows. a dev with 3 contributions and 3
+-- reviews in a quarter would get 3 x 3 = 9 rows, so SUM(effort)
+-- would count each contribution 3 times. fix : SUM each table on
+-- its own first (subquery below), so each side is already one
+-- row per dev per quarter, THEN join those two results together.
 -- ===========================================================
 
 USE appraisal_portal;
