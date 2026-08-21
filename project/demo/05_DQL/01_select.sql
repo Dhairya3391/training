@@ -15,8 +15,6 @@ FROM employee;
 SELECT name, email, role
 FROM employee;
 
--- no alias here - managerId already says what it is, an alias would just
--- be extra without adding anything (query rules : alias only when necessary)
 SELECT name, role, managerId
 FROM employee;
 

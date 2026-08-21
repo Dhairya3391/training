@@ -1,8 +1,8 @@
 -- ===========================================================
 -- 04_DML : 02_update_delete.sql
 -- UPDATE / DELETE on top of the seed data. made sure every one
--- of these has a specific WHERE - almost ran one without it
--- while testing and that would've hit every row in the table.
+-- of these has a specific WHERE cause disaster while testing.  
+-- Also, the subqueries are expected to return a single row, so LIMIT 1 is used to avoid errors.
 -- ===========================================================
 
 USE appraisal_portal;

@@ -1,8 +1,7 @@
 -- ===========================================================
 -- 02_Tables : 01_employee_table.sql
 -- one row per person. managerId is self-referential (FK back
--- to this same table), so the whole reporting chain is just a
--- self join / recursive CTE - see 09_Subquery_CTE.
+-- to this same table), so a manager is also an employee.
 -- ===========================================================
 
 USE appraisal_portal;

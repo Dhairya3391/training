@@ -3,9 +3,7 @@
 -- full demo flow, step 1 : create the database used by every
 -- other script in this folder.
 --
--- safe to re-run : drops the database first so the whole demo
--- (01_Database -> 11_Stored_Procedure) can be replayed from a
--- clean slate in Workbench without manual cleanup.
+-- safe to re-run : drops the database first.
 -- ===========================================================
 
 DROP DATABASE IF EXISTS appraisal_portal;
