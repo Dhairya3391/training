@@ -1,0 +1,32 @@
+-- 09_Other / 02_function.sql
+-- Function = reusable calculation returning one value.
+-- Real-life use: QuarterOf(workDate) gives 'Q1'..'Q4' in every report
+-- query instead of repeating quarter math.
+-- Author: dhairya
+
+USE appraisal_portal;
+
+DROP FUNCTION IF EXISTS QuarterOf;
+
+DELIMITER $$
+
+CREATE FUNCTION QuarterOf(d DATE)
+RETURNS VARCHAR(3)
+DETERMINISTIC
+BEGIN
+    RETURN CONCAT('Q', QUARTER(d));
+END$$
+
+DELIMITER ;
+
+-- Try it on contribution dates.
+SELECT workDate, QuarterOf(workDate) AS quarter
+FROM contribution
+ORDER BY workDate
+LIMIT 5;
+
+-- Real use: group effort by computed quarter label.
+SELECT QuarterOf(workDate) AS quarter, SUM(effort) AS totalEffort
+FROM contribution
+GROUP BY QuarterOf(workDate)
+ORDER BY quarter;
