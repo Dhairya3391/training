@@ -1,3 +1,7 @@
+// Module: enumerations demo
+// Purpose: show the six employee roles as a type instead of loose strings
+// Description: converts both ways to the matching text the database column stores
+// Author: dhairya
 namespace AppraisalPortal.Training.Enums;
 
 /// <summary>
@@ -49,14 +53,13 @@ public static class EnumDemo
     #region Public Methods
 
     /// <summary>
-    /// Purpose: shows converting the enum to/from the same text mysql
+    /// Shows converting the enum to/from the same text mysql
     /// stores in the role column, since that's how it'll actually get used
-    /// once the db layer is wired up. Not called from a GUI - console
-    /// training demo only.
+    /// once the db layer is wired up. Called once from Program.cs.
     /// </summary>
     public static void Run()
     {
-        Console.WriteLine("== Enum ==");
+        Console.WriteLine("Enum");
 
         var role = enmEmployeeRole.SrDeveloper;
         Console.WriteLine($"role as C# enum: {role}");
