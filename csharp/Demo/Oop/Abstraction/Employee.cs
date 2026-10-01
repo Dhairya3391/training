@@ -1,3 +1,7 @@
+// Module: abstraction demo, base class
+// Purpose: force every employee type to define its own bonus rule
+// Description: abstract Employee plus Developer, TeamLead and a sealed locked period
+// Author: dhairya
 namespace AppraisalPortal.Training.Oop.Abstraction;
 
 /// <summary>
@@ -22,10 +26,9 @@ public abstract class Employee
     #region Constructors
 
     /// <summary>
-    /// Purpose: base constructor, only callable from a derived class
+    /// Base constructor, only callable from a derived class
     /// (Employee itself can't be instantiated).
     /// </summary>
-    /// <param name="name">the employee's name</param>
     protected Employee(string name) => Name = name;
 
     #endregion
@@ -33,12 +36,10 @@ public abstract class Employee
     #region Public Methods
 
     /// <summary>
-    /// Purpose: each role decides its own bonus rule - Developer and
-    /// TeamLead both override this differently.
+    /// Each role decides its own bonus rule - Developer and
+    /// TeamLead both override this differently. Units come straight from
+    /// the database: contribution.effort hours and review.rating average.
     /// </summary>
-    /// <param name="totalEffortLogged">hours logged in the quarter, from contribution.effort</param>
-    /// <param name="averageRatingReceived">average rating from review.rating</param>
-    /// <returns>a human-readable eligibility message</returns>
     public abstract string DescribeBonusEligibility(decimal totalEffortLogged, double averageRatingReceived);
 
     #endregion

@@ -1,3 +1,7 @@
+// Module: abstraction demo, developer role
+// Purpose: bonus rule for a regular developer, effort plus rating
+// Description: one of the two Employee implementations, see Employee.cs for the contract
+// Author: dhairya
 namespace AppraisalPortal.Training.Oop.Abstraction;
 
 /// <summary>
@@ -8,12 +12,9 @@ public class Developer(string name) : Employee(name)
     #region Public Methods
 
     /// <summary>
-    /// Purpose: developer bonus rule - needs both effort and rating to
-    /// clear the bar.
+    /// Developer bonus rule - needs both effort and rating to
+    /// clear the bar. Units match the base class: hours and average rating.
     /// </summary>
-    /// <param name="totalEffortLogged">hours logged in the quarter</param>
-    /// <param name="averageRatingReceived">average rating received</param>
-    /// <returns>a human-readable eligibility message</returns>
     public override string DescribeBonusEligibility(decimal totalEffortLogged, double averageRatingReceived)
     {
         var eligible = totalEffortLogged >= 20 && averageRatingReceived >= 4.0;

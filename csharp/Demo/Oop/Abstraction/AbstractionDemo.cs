@@ -1,3 +1,7 @@
+// Module: abstraction demo runner
+// Purpose: run the bonus eligibility examples for both roles plus the sealed period
+// Description: entry point for this topic, called once from Program.cs
+// Author: dhairya
 namespace AppraisalPortal.Training.Oop.Abstraction;
 
 /// <summary>
@@ -9,12 +13,11 @@ public static class AbstractionDemo
     #region Public Methods
 
     /// <summary>
-    /// Purpose: entry point for this topic's demo, called once from
-    /// Program.cs. Not called from a GUI - console training demo only.
+    /// Runs this topic's demo, called once from Program.cs.
     /// </summary>
     public static void Run()
     {
-        Console.WriteLine("== Abstraction ==");
+        Console.WriteLine("Abstraction");
 
         Employee[] employees =
         [

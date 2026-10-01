@@ -1,3 +1,7 @@
+// Module: sealed class demo
+// Purpose: show a class nobody can inherit from, using a locked quarter as the example
+// Description: a locked review period is done and must not be extended, hence sealed
+// Author: dhairya
 namespace AppraisalPortal.Training.Oop.Abstraction;
 
 /// <summary>
@@ -20,9 +24,8 @@ public sealed class LockedReviewPeriod(string quarterLabel)
     #region Public Methods
 
     /// <summary>
-    /// Purpose: prints a message confirming the period is locked and sealed.
+    /// Prints a message confirming the period is locked and sealed.
     /// </summary>
-    /// <returns>a human-readable status message</returns>
     public override string ToString() =>
         $"{QuarterLabel} is locked - sealed, cannot be inherited from.";
 
