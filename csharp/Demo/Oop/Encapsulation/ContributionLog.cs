@@ -1,3 +1,7 @@
+// Module: encapsulation demo
+// Purpose: guard effort hours behind a validated setter only AdjustEffort can use
+// Description: mirrors the non-negative CHECK the database puts on effort, in C#
+// Author: dhairya
 namespace AppraisalPortal.Training.Oop.Encapsulation;
 
 /// <summary>
@@ -18,12 +22,13 @@ public class ContributionLog
     #region Public Properties
 
     /// <summary>
-    /// What kind of work this was, e.g. "Development", "Testing".
+    /// What kind of work this was. Matches the workType column values
+    /// in the database, so API input maps one to one.
     /// </summary>
     public string WorkType { get; }
 
     /// <summary>
-    /// The date the work happened.
+    /// The date the work happened. Decides the quarter on insert.
     /// </summary>
     public DateOnly WorkDate { get; }
 
@@ -47,12 +52,9 @@ public class ContributionLog
     #region Constructors
 
     /// <summary>
-    /// Purpose: creates a contribution log entry, effort goes through the
+    /// Creates a contribution log entry, effort goes through the
     /// validated setter above.
     /// </summary>
-    /// <param name="workType">what kind of work this was</param>
-    /// <param name="effort">hours logged, must be >= 0</param>
-    /// <param name="workDate">the date the work happened</param>
     public ContributionLog(string workType, decimal effort, DateOnly workDate)
     {
         WorkType = workType;
@@ -65,7 +67,7 @@ public class ContributionLog
     #region Public Methods
 
     /// <summary>
-    /// Purpose: the only way to change effort after construction - goes
+    /// The only way to change effort after construction - goes
     /// through the Effort setter above, so the negative check still runs.
     /// </summary>
     /// <param name="delta">amount to add (or subtract, if negative) from the current effort</param>
@@ -82,12 +84,11 @@ public static class EncapsulationDemo
     #region Public Methods
 
     /// <summary>
-    /// Purpose: entry point for this topic's demo, called once from
-    /// Program.cs. Not called from a GUI - console training demo only.
+    /// Runs this topic's demo, called once from Program.cs.
     /// </summary>
     public static void Run()
     {
-        Console.WriteLine("== Encapsulation ==");
+        Console.WriteLine("Encapsulation");
 
         var log = new ContributionLog("Development", 4.5m, new DateOnly(2026, 5, 12));
         Console.WriteLine($"Initial effort: {log.Effort}h");
