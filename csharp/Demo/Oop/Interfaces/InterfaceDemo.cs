@@ -1,3 +1,7 @@
+// Module: interfaces demo runner
+// Purpose: notify through both senders using only the INotifier contract
+// Description: entry point for this topic, called once from Program.cs
+// Author: dhairya
 namespace AppraisalPortal.Training.Oop.Interfaces;
 
 /// <summary>
@@ -8,12 +12,11 @@ public static class InterfaceDemo
     #region Public Methods
 
     /// <summary>
-    /// Purpose: entry point for this topic's demo, called once from
-    /// Program.cs. Not called from a GUI - console training demo only.
+    /// Runs this topic's demo, called once from Program.cs.
     /// </summary>
     public static void Run()
     {
-        Console.WriteLine("== Interfaces ==");
+        Console.WriteLine("Interfaces");
 
         List<INotifier> notifiers = [new EmailNotifier(), new SlackNotifier()];
         foreach (var notifier in notifiers)
