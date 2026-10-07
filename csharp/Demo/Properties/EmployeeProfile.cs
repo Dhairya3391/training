@@ -1,3 +1,7 @@
+// Module: get/set properties demo
+// Purpose: compare a plain auto-property against one with real validation logic
+// Description: role is checked against the same role list the database uses
+// Author: dhairya
 namespace AppraisalPortal.Training.Properties;
 
 /// <summary>
@@ -68,12 +72,11 @@ public static class GetSetDemo
     #region Public Methods
 
     /// <summary>
-    /// Purpose: entry point for this topic's demo, called once from
-    /// Program.cs. Not called from a GUI - console training demo only.
+    /// Runs this topic's demo, called once from Program.cs.
     /// </summary>
     public static void Run()
     {
-        Console.WriteLine("== Properties (get/set) ==");
+        Console.WriteLine("Properties (get/set)");
 
         var employee = new EmployeeProfile { Name = "ajay", Email = "ajay@mail.com", Role = "SrDeveloper" };
         Console.WriteLine(employee.DisplayLabel);
