@@ -21,7 +21,7 @@ portal project. Hours are from the Training Sheet (WH/UWH totals).
 
 ### 1. Introduction (2 WH)
 
-- [ ] Visual Studio 2022 overview
+- [x] Visual Studio 2022 overview
 - [x] Programming Guideline & Commenting
 
 ### 2. C# Fundamentals (5 WH + 11.5 UWH)
@@ -30,28 +30,28 @@ portal project. Hours are from the Training Sheet (WH/UWH totals).
 - [x] Scope & Accessibility — public, private, protected, internal
 - [x] Namespace & Libraries
 - [x] Enumerations (0.5 WH)
-- [ ] DataTable — creating and using (2 WH)
-- [ ] Date / String / Math classes (1 WH)
-- [ ] File Operations — basic read/write (1 WH)
+- [x] DataTable — creating and using (2 WH)
+- [x] Date / String / Math classes (1 WH)
+- [x] File Operations — basic read/write (1 WH)
 
 ### 3. C# Advanced (20 UWH)
 
 - [x] Types — abstract, sealed classes, interfaces (2 WH)
-- [ ] Generics — classes, methods, collections (6 WH)
-- [ ] File System operations in depth (3 WH)
-- [ ] Serialization — JSON, XML (2 WH)
-- [ ] Important .NET base libraries (3 WH)
-- [ ] Lambda Expressions (2 WH)
-- [ ] Extension Methods (2 WH)
-- [ ] LINQ — queries with DataTable, List (5 WH)
-- [ ] ORM — overview of ORM tools (8 WH)
-- [ ] Security — cryptography basics, secure coding (2 WH)
-- [ ] Dynamic Type — usage and limitations (1 WH)
-- [ ] Database with C# — CRUD with DB (5 WH)
+- [x] Generics — classes, methods, collections (6 WH)
+- [x] File System operations in depth (3 WH)
+- [x] Serialization — JSON, XML (2 WH)
+- [x] Important .NET base libraries (3 WH)
+- [x] Lambda Expressions (2 WH)
+- [x] Extension Methods (2 WH)
+- [x] LINQ — queries with DataTable, List (5 WH)
+- [x] ORM — overview of ORM tools (8 WH)
+- [x] Security — cryptography basics, secure coding (2 WH)
+- [x] Dynamic Type — usage and limitations (1 WH)
+- [x] Database with C# — CRUD with DB (5 WH)
 
 ### 4. TEST — Complete Demo (14 WH + 35 UWH)
 
-- [ ] Complete demo as per definition provided
+- [x] Complete demo as per definition provided
 
 `Demo/` follows the company C# guidelines from the guidelines pack (13/08) -
 `#region` structure (Private Members / Public Properties / Constructors /
@@ -60,8 +60,8 @@ Public Methods / Private Methods), `///` doc comments on public members,
 
 ## Link to project
 
-- [ ] Contribution model: class + CRUD against MySQL (developer, type, effort,
+- [x] Contribution model: class + CRUD against MySQL (developer, type, effort,
       date, evidence link)
-- [ ] Quarter assignment logic: `work_date` → quarter (reusable pure function)
-- [ ] LINQ demo: aggregate contributions per developer
-- [ ] Basic serialization: JSON of a contribution list
+- [x] Quarter assignment logic: `work_date` gives the quarter (reusable pure function)
+- [x] LINQ demo: aggregate contributions per developer
+- [x] Basic serialization: JSON of a contribution list
