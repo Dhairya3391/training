@@ -26,7 +26,7 @@ not retrofitted after.
 
 - JWT auth on top of the employee hierarchy (matches scope.md - "login on
   top of the hierarchy").
-- Unauthenticated request -> 401, not a silent failure.
+- An unauthenticated request gets a 401, never a silent failure.
 
 ## Validation
 
