@@ -1,6 +1,6 @@
 -- sql syntax revision 24/07
 -- practicing ddl dml dql + constraints and relations. not a real schema.
-
+-- Author: dhairya
 -- DDL with constraints
 CREATE TABLE emp (
     id INT PRIMARY KEY,
@@ -10,10 +10,8 @@ CREATE TABLE emp (
     email VARCHAR(100) UNIQUE
 );
 
--- add column
 ALTER TABLE emp ADD COLUMN joining_date DATE;
 
--- remove column
 ALTER TABLE emp DROP COLUMN joining_date;
 
 -- relations / foreign key
@@ -37,19 +35,15 @@ INSERT INTO project (id, name, manager_id) VALUES
     (10, 'portal', 1),
     (11, 'report', 2);
 
--- update
 UPDATE emp SET dept = 'IT' WHERE name = 'hardd';
 
--- delete
 DELETE FROM emp WHERE id = 3;
 
 -- DQL
 SELECT id, name FROM emp WHERE dept = 'IT' ORDER BY name;
 
--- join across relation
 SELECT p.name, e.name AS manager
 FROM project p
 JOIN emp e ON p.manager_id = e.id;
 
--- group by
 SELECT dept, COUNT(id) FROM emp GROUP BY dept;
