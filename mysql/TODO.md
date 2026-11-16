@@ -20,8 +20,8 @@ portal project. Hours are from the Training Sheet (WH totals).
 
 ### 1. Introduction (8 WH)
 
-- [ ] Overview of Workbench
-- [ ] Programming Guideline
+- [x] Overview of Workbench
+- [x] Programming Guideline
 
 ### 2. DDL
 
@@ -54,13 +54,13 @@ portal project. Hours are from the Training Sheet (WH totals).
 
 ### 8. Unions
 
-- [ ] UNION vs UNION ALL differences
+- [x] UNION vs UNION ALL differences
 
 ### 9. Index, Function, Trigger, CTE (4 WH)
 
 - [x] Index
-- [ ] Function
-- [ ] Trigger
+- [x] Function
+- [x] Trigger
 - [x] CTE
 
 ### 10. Stored Procedure (6 WH)
@@ -71,23 +71,23 @@ portal project. Hours are from the Training Sheet (WH totals).
 
 ### 11. Views (15 UWH)
 
-- [ ] Creating and using views
+- [x] Creating and using views
 
 ### 12. Backup / Restore (2 WH)
 
-- [ ] Backup and restore methods
+- [x] Backup and restore methods
 
 ### 13. EXPLAIN Keyword
 
-- [ ] Using EXPLAIN for query optimization
+- [x] Using EXPLAIN for query optimization
 
 ### 14. Transactions (1 WH)
 
-- [ ] COMMIT, ROLLBACK
+- [x] COMMIT, ROLLBACK
 
 ### 15. TEST — Complete Demo (6 WH + 9 UWH)
 
-- [ ] Working demo covering the topics above
+- [x] Working demo covering the topics above
 
 ## Link to project
 
@@ -97,6 +97,8 @@ portal project. Hours are from the Training Sheet (WH totals).
       directions, GROUP BY employee per quarter
 - [x] Index date columns used for quarter filtering
 - [x] Show CTE/recursive query for the org chain
+- [x] Role permissions tables (reconciler feedback): `appRole`,
+      `permission`, `appRolePermission` + seed + auth-check queries
 
 See `project/demo/` — full runnable walkthrough of the above (01_Database
 through 11_Stored_Procedure), verified against the mysql-appraisal
