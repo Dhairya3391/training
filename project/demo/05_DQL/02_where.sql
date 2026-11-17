@@ -1,12 +1,10 @@
--- ===========================================================
--- 05_DQL : 02_where.sql
--- WHERE : comparison, logical (AND/OR), BETWEEN, IN, LIKE,
+-- 02_where.sql (05_DQL)
+-- WHERE: comparison, logical (AND/OR), BETWEEN, IN, LIKE,
 -- and IS NULL. no SELECT * - explicit columns instead.
--- ===========================================================
+-- Author: dhairya
 
 USE appraisal_portal;
 
--- comparison
 SELECT name, role
 FROM employee
 WHERE role = 'SrDeveloper';

@@ -1,8 +1,7 @@
--- ===========================================================
--- 03_DDL : 02_rename_table.sql
+-- 02_rename_table.sql (03_DDL)
 -- RENAME TABLE syntax. run against a scratch table, not the
 -- real schema, so the rest of the demo is unaffected.
--- ===========================================================
+-- Author: dhairya
 
 USE appraisal_portal;
 

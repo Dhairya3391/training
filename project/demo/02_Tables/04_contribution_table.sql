@@ -1,9 +1,8 @@
--- ===========================================================
--- 02_Tables : 04_contribution_table.sql
+-- 04_contribution_table.sql (02_Tables)
 -- what a dev did, logged as it happens. periodId is filled by
--- the app at insert time (workDate -> quarter) so period
+-- the app at insert time (the work date decides the quarter) so period
 -- reports avoid a date-range join.
--- ===========================================================
+-- Author: dhairya
 
 USE appraisal_portal;
 

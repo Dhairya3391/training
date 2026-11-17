@@ -1,9 +1,8 @@
--- ===========================================================
--- 02_Tables : 05_review_table.sql
+-- 05_review_table.sql (02_Tables)
 -- feedback between two people in a quarter. direction is what
--- makes it 360 : upward / downward / peer, and the appraisal
+-- makes it 360: upward / downward / peer, and the appraisal
 -- report (10_Appraisal_Report) weights by direction.
--- ===========================================================
+-- Author: dhairya
 
 USE appraisal_portal;
 

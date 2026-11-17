@@ -1,8 +1,7 @@
--- ===========================================================
--- 05_DQL : 03_orderby.sql
--- ORDER BY : single column asc/desc, multiple columns. only
+-- 03_orderby.sql (05_DQL)
+-- ORDER BY: single column asc/desc, multiple columns. only
 -- the columns actually needed for the sort/display are listed.
--- ===========================================================
+-- Author: dhairya
 
 USE appraisal_portal;
 
@@ -14,7 +13,7 @@ SELECT developerId, workType, effort
 FROM contribution
 ORDER BY effort DESC;
 
--- multi-column : group visually by period, highest effort first
+-- multi-column: group visually by period, highest effort first
 SELECT periodId, developerId, effort
 FROM contribution
 ORDER BY periodId ASC, effort DESC;

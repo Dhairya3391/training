@@ -1,9 +1,8 @@
--- ===========================================================
--- 04_DML : 02_update_delete.sql
+-- 02_update_delete.sql (04_DML)
 -- UPDATE / DELETE on top of the seed data. made sure every one
--- of these has a specific WHERE cause disaster while testing.  
+-- of these has a specific WHERE clause to avoid disaster while testing.
 -- Also, the subqueries are expected to return a single row, so LIMIT 1 is used to avoid errors.
--- ===========================================================
+-- Author: dhairya
 
 USE appraisal_portal;
 

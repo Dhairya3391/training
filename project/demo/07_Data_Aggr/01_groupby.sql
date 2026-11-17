@@ -1,7 +1,6 @@
--- ===========================================================
--- 07_Data_Aggr : 01_groupby.sql
--- GROUP BY : collapse rows per developer / per work type.
--- ===========================================================
+-- 01_groupby.sql (07_Data_Aggr)
+-- GROUP BY: collapse rows per developer / per work type.
+-- Author: dhairya
 
 USE appraisal_portal;
 

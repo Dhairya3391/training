@@ -1,18 +1,17 @@
--- ===========================================================
--- 05_DQL : 04_offset_limit.sql
--- LIMIT / OFFSET : the pagination pattern the contributions
+-- 04_offset_limit.sql (05_DQL)
+-- LIMIT / OFFSET: the pagination pattern the contributions
 -- datagrid uses (server-side paging, page size 5).
--- ===========================================================
+-- Author: dhairya
 
 USE appraisal_portal;
 
--- page 1 : first 5 contributions, most recent first
+-- page 1: first 5 contributions, most recent first
 SELECT id, developerId, workType, workDate
 FROM contribution
 ORDER BY workDate DESC
 LIMIT 5;
 
--- page 2 : next 5 rows
+-- page 2: next 5 rows
 SELECT id, developerId, workType, workDate
 FROM contribution
 ORDER BY workDate DESC

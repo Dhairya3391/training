@@ -1,8 +1,7 @@
--- ===========================================================
--- 07_Data_Aggr : 03_combined_variations.sql
+-- 03_combined_variations.sql (07_Data_Aggr)
 -- GROUP BY + HAVING + ORDER BY + LIMIT together, and a group
 -- by two columns at once.
--- ===========================================================
+-- Author: dhairya
 
 USE appraisal_portal;
 

@@ -1,8 +1,7 @@
--- ===========================================================
--- 07_Data_Aggr : 02_groupby_having.sql
--- HAVING : filter on the aggregated value (WHERE can't see it,
+-- 02_groupby_having.sql (07_Data_Aggr)
+-- HAVING: filter on the aggregated value (WHERE can't see it,
 -- since it runs before GROUP BY collapses the rows).
--- ===========================================================
+-- Author: dhairya
 
 USE appraisal_portal;
 

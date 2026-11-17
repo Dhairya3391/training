@@ -1,8 +1,7 @@
--- ===========================================================
--- 02_Tables : 03_reviewPeriod_table.sql
+-- 03_reviewPeriod_table.sql (02_Tables)
 -- one quarter, the filter for every grid/report. isLocked
 -- stops edits once the appraisal is finalised.
--- ===========================================================
+-- Author: dhairya
 
 USE appraisal_portal;
 

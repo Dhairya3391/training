@@ -1,9 +1,8 @@
--- ===========================================================
--- 02_Tables : 02_appUser_table.sql
--- login, separate from the org chart : a row exists here only
+-- 02_appUser_table.sql (02_Tables)
+-- login, separate from the org chart: a row exists here only
 -- if the employee can log in. depends on employee, so it is
 -- created (and dropped) after it.
--- ===========================================================
+-- Author: dhairya
 
 USE appraisal_portal;
 

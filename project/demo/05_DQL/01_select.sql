@@ -1,11 +1,10 @@
--- ===========================================================
--- 05_DQL : 01_select.sql
--- SELECT basics : specific columns, DISTINCT. no SELECT * here
+-- 01_select.sql (05_DQL)
+-- SELECT basics: specific columns, DISTINCT. no SELECT * here
 -- on purpose - the query rules doc says avoid it (if a column
 -- gets added to the table later, every SELECT * caller quietly
 -- gets it too, which isn't always what you want), so every
 -- column actually used gets listed out instead.
--- ===========================================================
+-- Author: dhairya
 
 USE appraisal_portal;
 

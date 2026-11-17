@@ -1,13 +1,11 @@
--- ===========================================================
--- 03_DDL : 01_alter.sql
--- ALTER TABLE syntax : add a column, change a type, drop the
+-- 01_alter.sql (03_DDL)
+-- ALTER TABLE syntax: add a column, change a type, drop the
 -- column again. demoed on reviewPeriod and reverted at the end
 -- so 04_DML/05_DQL further down still match 02_Tables exactly.
--- ===========================================================
+-- Author: dhairya
 
 USE appraisal_portal;
 
--- add a column
 ALTER TABLE reviewPeriod
     ADD COLUMN notes VARCHAR(255) NULL;
 
@@ -15,7 +13,6 @@ ALTER TABLE reviewPeriod
 ALTER TABLE reviewPeriod
     MODIFY COLUMN notes VARCHAR(500) NULL;
 
--- rename a column
 ALTER TABLE reviewPeriod
     RENAME COLUMN notes TO internalNotes;
 

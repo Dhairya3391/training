@@ -1,9 +1,8 @@
--- ===========================================================
--- 02_Tables : 06_indexes.sql
+-- 06_indexes.sql (02_Tables)
 -- added after every table exists, on columns the report and
 -- treeview queries actually filter / join on. FK columns get
 -- their own index automatically, so only extra lookups go here.
--- ===========================================================
+-- Author: dhairya
 
 USE appraisal_portal;
 

@@ -1,8 +1,7 @@
--- ===========================================================
--- 06_Aggr_Function : 04_ifnull.sql
--- IFNULL() : fallback text for the nullable columns
+-- 04_ifnull.sql (06_Aggr_Function)
+-- IFNULL(): fallback text for the nullable columns
 -- (evidenceLink, review.comment) so grids don't render "null".
--- ===========================================================
+-- Author: dhairya
 
 USE appraisal_portal;
 

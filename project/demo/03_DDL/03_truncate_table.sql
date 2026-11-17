@@ -1,9 +1,8 @@
--- ===========================================================
--- 03_DDL : 03_truncate_table.sql
--- TRUNCATE TABLE : wipes all rows and resets auto_increment,
+-- 03_truncate_table.sql (03_DDL)
+-- TRUNCATE TABLE: wipes all rows and resets auto_increment,
 -- unlike DELETE which keeps the counter. demoed on the scratch
 -- table from 02_rename_table.sql.
--- ===========================================================
+-- Author: dhairya
 
 USE appraisal_portal;
 

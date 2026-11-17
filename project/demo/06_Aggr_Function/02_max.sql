@@ -1,7 +1,6 @@
--- ===========================================================
--- 06_Aggr_Function : 02_max.sql
--- MAX() : largest value in a column.
--- ===========================================================
+-- 02_max.sql (06_Aggr_Function)
+-- MAX(): largest value in a column.
+-- Author: dhairya
 
 USE appraisal_portal;
 

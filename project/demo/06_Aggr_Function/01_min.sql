@@ -1,7 +1,6 @@
--- ===========================================================
--- 06_Aggr_Function : 01_min.sql
--- MIN() : smallest value in a column.
--- ===========================================================
+-- 01_min.sql (06_Aggr_Function)
+-- MIN(): smallest value in a column.
+-- Author: dhairya
 
 USE appraisal_portal;
 

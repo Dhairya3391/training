@@ -1,8 +1,7 @@
--- ===========================================================
--- 02_Tables : 01_employee_table.sql
+-- 01_employee_table.sql (02_Tables)
 -- one row per person. managerId is self-referential (FK back
 -- to this same table), so a manager is also an employee.
--- ===========================================================
+-- Author: dhairya
 
 USE appraisal_portal;
 

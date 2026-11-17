@@ -1,16 +1,15 @@
--- ===========================================================
--- 04_DML : 01_insert_sample_data.sql
+-- 01_insert_sample_data.sql (04_DML)
 -- a year of realistic-looking history rather than one or two
--- toy rows : 4 quarters (3 closed, 1 open), an 8-person org
+-- toy rows: 4 quarters (3 closed, 1 open), an 8-person org
 -- chart, and contributions that vary by developer and quarter
 -- (new joiners show up partway through, leads log far less than
 -- ICs) - enough shape for later folders (aggregates, joins,
 -- group by, stored procedures, the appraisal report) to be
 -- worth running.
 --
--- no appUser rows : auth is wired up later in the .NET modules,
+-- no appUser rows: auth is wired up later in the .NET modules,
 -- so login rows get created once that lands.
--- ===========================================================
+-- Author: dhairya
 
 USE appraisal_portal;
 

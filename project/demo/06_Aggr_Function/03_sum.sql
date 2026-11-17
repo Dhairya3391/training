@@ -1,7 +1,6 @@
--- ===========================================================
--- 06_Aggr_Function : 03_sum.sql
--- SUM() : total effort logged, overall and for one developer.
--- ===========================================================
+-- 03_sum.sql (06_Aggr_Function)
+-- SUM(): total effort logged, overall and for one developer.
+-- Author: dhairya
 
 USE appraisal_portal;
 

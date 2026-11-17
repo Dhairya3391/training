@@ -1,9 +1,8 @@
--- ===========================================================
--- 08_JOINS : 02_left.sql
--- LEFT JOIN : every row on the left, matched row on the right
+-- 02_left.sql (08_JOINS)
+-- LEFT JOIN: every row on the left, matched row on the right
 -- if one exists, NULLs otherwise. used to spot employees who
 -- have not logged anything yet.
--- ===========================================================
+-- Author: dhairya
 
 USE appraisal_portal;
 
