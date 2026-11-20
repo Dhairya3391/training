@@ -1,10 +1,11 @@
 -- sample data 03/08
 -- (13/08 - reformatted keywords to uppercase, matches the query
 -- rules doc from the guidelines pack. no logic changed.)
+-- Author: dhairya
 
 USE appraisal_portal;
 
--- No appUser rows here yet : auth is built later in training (JWT module),
+-- No appUser rows here yet: auth is built later in training (JWT module),
 -- so users get created when login is wired up. Only the org chart and its
 -- data are seeded for now.
 
