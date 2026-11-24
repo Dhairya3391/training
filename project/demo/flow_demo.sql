@@ -1,3 +1,4 @@
+-- ===========================================================
 -- flow_demo.sql
 -- This file strings the same tables together into the actual
 -- sequence of things that happen in the appraisal portal, quarter
@@ -14,13 +15,13 @@
 --   7. the next quarter is opened so work can continue
 --   8. a procedure that guards against logging work into a
 --      locked quarter - shows both the accepted and rejected case
--- Author: dhairya
+-- ===========================================================
 
 USE appraisal_portal;
 
 
 -- -----------------------------------------------------------
--- FLOW 1: new hire joins the org chart and gets a login
+-- FLOW 1 : new hire joins the org chart and gets a login
 -- HR/onboarding creates the employee row first (so she has a
 -- place in the hierarchy), then a login is created on top of it.
 -- These are two separate tables on purpose (see schema.sql) :
@@ -41,7 +42,7 @@ SET @newEmpId = LAST_INSERT_ID();
 INSERT INTO appUser (employeeId, username, passwordHash)
 VALUES (@newEmpId, 'sneha', 'anypassword');
 
--- what the login page runs when sneha signs in: one row back
+-- what the login page runs when sneha signs in : one row back
 -- means the credentials matched, so it gets LIMIT 1
 SELECT id, employeeId, username
 FROM appUser
@@ -50,8 +51,8 @@ LIMIT 1;
 
 
 -- -----------------------------------------------------------
--- FLOW 2: sneha logs her first piece of work
--- This is the contribution form: one row per thing she did,
+-- FLOW 2 : sneha logs her first piece of work
+-- This is the contribution form : one row per thing she did,
 -- filed straight into the quarter that is currently open
 -- (Q1 FY27, periodId 4 from the sample data).
 -- -----------------------------------------------------------
@@ -67,7 +68,7 @@ ORDER BY workDate;
 
 
 -- -----------------------------------------------------------
--- FLOW 3: 360 feedback - sneha reviews ajay upward
+-- FLOW 3 : 360 feedback - sneha reviews ajay upward
 -- This is the review form. Direction is 'Upward' because sneha
 -- (JrDeveloper) is reviewing ajay, who is above her.
 -- -----------------------------------------------------------
@@ -84,7 +85,7 @@ ORDER BY r.createdAt;
 
 
 -- -----------------------------------------------------------
--- FLOW 4: ajay (manager) checks his team's work mid-quarter
+-- FLOW 4 : ajay (manager) checks his team's work mid-quarter
 -- The contributions grid, server-side filtered by period, but
 -- scoped to just the people who report to ajay.
 -- -----------------------------------------------------------
@@ -97,7 +98,7 @@ ORDER BY c.workDate;
 
 
 -- -----------------------------------------------------------
--- FLOW 5: quarter end - the appraisal report
+-- FLOW 5 : quarter end - the appraisal report
 -- Effort and ratings are summed separately first (one row per
 -- developer each), then joined - joining contribution and review
 -- straight to employee at the same time would multiply rows and
@@ -136,7 +137,7 @@ CALL sp_GetAppraisalReport(4);
 
 
 -- -----------------------------------------------------------
--- FLOW 6: quarter end - lock the quarter
+-- FLOW 6 : quarter end - lock the quarter
 -- Once the report is signed off, isLocked flips to TRUE so the
 -- app stops accepting new contributions/reviews for it.
 -- -----------------------------------------------------------
@@ -162,7 +163,7 @@ LIMIT 1;
 
 
 -- -----------------------------------------------------------
--- FLOW 7: open the next quarter
+-- FLOW 7 : open the next quarter
 -- Locking the old quarter isn't enough on its own - work has to
 -- have somewhere to go, so the next quarter is opened right after.
 -- -----------------------------------------------------------
@@ -181,7 +182,7 @@ LIMIT 1;
 
 
 -- -----------------------------------------------------------
--- FLOW 8: the lock actually has to be enforced somewhere
+-- FLOW 8 : the lock actually has to be enforced somewhere
 -- isLocked only means something if every write checks it first.
 -- This procedure is the guard the contribution form would call
 -- through instead of inserting directly.
@@ -217,10 +218,10 @@ END$$
 
 DELIMITER ;
 
--- accepted: Q2 FY27 is the open quarter from FLOW 7
+-- accepted : Q2 FY27 is the open quarter from FLOW 7
 CALL sp_AddContribution(@newEmpId, 'Testing', 2.0, '2026-07-05', NULL, @newPeriodId);
 
--- rejected: Q1 FY27 (id 4) was locked in FLOW 6, so this line
+-- rejected : Q1 FY27 (id 4) was locked in FLOW 6, so this line
 -- raises "this quarter is locked, contribution rejected" instead
 -- of inserting anything - this is the same rule the app enforces
 -- in the UI, just shown at the database level
