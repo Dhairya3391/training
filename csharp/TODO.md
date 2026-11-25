@@ -30,15 +30,15 @@ portal project. Hours are from the Training Sheet (WH/UWH totals).
 - [x] Scope & Accessibility — public, private, protected, internal
 - [x] Namespace & Libraries
 - [x] Enumerations (0.5 WH)
-- [x] DataTable — creating and using (2 WH)
+- [x] DataTable & DataView — creating, filtering, sorting and using (2 WH)
 - [x] Date / String / Math classes (1 WH)
-- [x] File Operations — basic read/write (1 WH)
+- [x] File Operations — basic read/write, StreamReader, StreamWriter (1 WH)
 
 ### 3. C# Advanced (20 UWH)
 
 - [x] Types — abstract, sealed classes, interfaces (2 WH)
 - [x] Generics — classes, methods, collections (6 WH)
-- [x] File System operations in depth (3 WH)
+- [x] File System & Streams operations in depth — FileStream, BinaryReader/Writer, MemoryStream (3 WH)
 - [x] Serialization — JSON, XML (2 WH)
 - [x] Important .NET base libraries (3 WH)
 - [x] Lambda Expressions (2 WH)

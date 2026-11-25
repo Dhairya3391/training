@@ -54,13 +54,29 @@ Real-life use: the 6 employee roles — mirrors the `role` ENUM
 column in MySQL, so `role.ToString()` is exactly the DB value.
 Demo: `Demo/Enums/`.
 
-## 6. DataTable
+## 6. DataTable & DataView
 
-In-memory table with columns + rows; binds straight to a grid.
-Real-life use: hold contributions returned from MySQL before
-binding to the contributions grid.
-Demo: `Demo/DataTables/DataTableDemo.cs`.
+- **DataTable**: in-memory relational table with typed columns,
+  primary key constraints, auto-increment, and row-state change tracking
+  (`Detached` -> `Added` -> `Unchanged` -> `Modified` -> `Deleted`).
+- **DataView**: customizable, dynamic view over a `DataTable` for
+  client-side sorting (`Sort`), filtering (`RowFilter`), binary
+  searching (`Find`), and distinct exports (`ToTable(distinct: true, ...)`).
+Real-life use: DataTable holds raw contribution rows fetched from MySQL;
+DataView powers the portal UI grid with header-click sorting and
+quarter/effort filters without hitting the database again.
+Demo: `Demo/DataTables/DataTableDemo.cs` and `Demo/DataTables/DataViewDemo.cs`.
 
+### Reconciliation / viva talking points:
+- *DataTable vs DataView?* DataTable stores data rows and schema; DataView
+  is a lightweight bindable window for filtering/sorting without copying data.
+- *Delete() vs Remove()?* `row.Delete()` marks `RowState = Deleted` so a
+  DataAdapter can emit SQL `DELETE`. `table.Rows.Remove()` purges the row
+  from memory immediately with no delete trail.
+- *What does AcceptChanges() do?* Resets row states to `Unchanged` and
+  commits deletions into the baseline collection.
+- *How does UI grid binding work?* Grids bind to `DataView` (or `DefaultView`);
+  edits via `DataRowView` synchronize two-way with the underlying `DataTable`.
 ## 7. Date / String / Math
 
 `DateTime` (quarter math), `string` (Trim/ToUpper), `Math`
@@ -69,12 +85,14 @@ Real-life use: `2026-05-12` sits in `Q2`, tidy `"  ajay "`, round
 `4.567` to `4.57` for the report.
 Demo: `Demo/CoreHelpers/DateStringMathDemo.cs`.
 
-## 8. File operations
+## 8. File operations (File, StreamReader, StreamWriter)
 
-`File.WriteAllText` / `ReadAllText` for small whole-file IO.
-Real-life use: export the appraisal summary to a text file.
+Static `File` helpers plus buffered character streams.
+- `File.WriteAllText` / `ReadAllText`: quick full-file IO for small files.
+- `StreamWriter`: buffered text stream for writing files line-by-line without loading everything into memory.
+- `StreamReader`: buffered reader using `ReadLine()` in a `while (!reader.EndOfStream)` loop.
+Real-life use: export multi-line appraisal reports to disk and read them back line-by-line for audits.
 Demo: `Demo/CoreHelpers/FileOpsDemo.cs`.
-
 ## 9. Types — abstract / sealed / interface
 
 `abstract` = must be inherited (Employee), `sealed` = cannot be
@@ -91,13 +109,24 @@ One class/method working for any type: `Box<T>`,
 Real-life use: contribution lists, reusable result wrappers.
 Demo: `Demo/Advanced/GenericsDemo.cs`.
 
-## 11. File system in depth
+## 11. File system & Streams in depth (FileStream, BinaryReader/Writer, MemoryStream)
 
-`Directory` + `Path` for folders; `File` for files.
-Real-life use: ensure the evidence-upload folder exists before
-saving a contribution's evidence file.
-Demo: `Demo/Advanced/FileSystemDemo.cs`.
+Low-level byte streams, binary serialization, in-memory streams, and folder management:
+- `Directory` + `Path`: folder creation, listing, checking existence, and path joining.
+- `FileStream`: raw byte-level streaming with `FileMode` (Create/Open), `FileAccess` (Read/Write), `FileShare`, and `Seek()`.
+- `BinaryWriter` / `BinaryReader`: writing and reading typed primitive values (`int`, `string`, `decimal`, `bool`) in native binary format without text parsing overhead.
+- `MemoryStream`: in-memory byte buffer backed by RAM, used for buffering uploads before disk I/O.
+- `FileInfo`: object-oriented file metadata (length, extension, creation time).
+Real-life use: ensure evidence-upload folders exist, buffer uploaded evidence in RAM (`MemoryStream`), write raw file signatures and seek to verify them (`FileStream`), and store compact binary metadata records (`BinaryWriter`).
+Demo: `Demo/Advanced/FileSystemDemo.cs` and `Demo/Advanced/FileStreamDemo.cs`.
 
+### Reconciliation / viva talking points:
+- *FileStream vs StreamReader/StreamWriter?* `FileStream` reads/writes raw **bytes** (`byte[]`) at the OS handle level. `StreamWriter`/`StreamReader` wrap a stream to read/write **characters/strings** using text encodings (UTF-8).
+- *StreamWriter vs BinaryWriter?* `StreamWriter` writes human-readable formatted text (e.g. `"101"` as 3 characters). `BinaryWriter` writes binary data directly in primitive binary representation (e.g. `101` as 4 raw bytes).
+- *What is MemoryStream and when is it used?* A stream backed by a byte array in RAM rather than a physical file on disk. Used for temporary buffering, image/PDF processing, encryption, and unit testing without disk I/O.
+- *Why is the `using` statement mandatory for streams?* Streams encapsulate unmanaged operating system file handles. If not disposed, files remain locked, unwritten buffers are not flushed, and memory leaks occur. `using` guarantees deterministic disposal (`Dispose()`).
+- *File (static) vs FileInfo (instance)?* `File` provides static helper methods with a security check on every call. `FileInfo` provides an object instance with cached metadata (`Length`, `Extension`, `Attributes`), ideal when performing multiple operations on the same file.
+- *What does Seek() do?* Moves the stream read/write cursor to a specific byte offset relative to `SeekOrigin.Begin`, `SeekOrigin.Current`, or `SeekOrigin.End`.
 ## 12. Serialization
 
 Object ↔ text: JSON (`System.Text.Json`) for the API,
