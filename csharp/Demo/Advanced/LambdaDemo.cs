@@ -21,8 +21,8 @@ public static class LambdaDemo
     {
         Console.WriteLine("Lambda");
 
-        Func<decimal, decimal, decimal> addEffort = (a, b) => a + b;
-        Console.WriteLine($"4.5 + 3.0 = {addEffort(4.5m, 3.0m)}");
+        decimal AddEffort(decimal a, decimal b) => a + b;
+        Console.WriteLine($"4.5 + 3.0 = {AddEffort(4.5m, 3.0m)}");
 
         var efforts = new List<decimal> { 4.5m, 3.0m, 1.5m };
         var big = efforts.FindAll(e => e >= 3.0m);

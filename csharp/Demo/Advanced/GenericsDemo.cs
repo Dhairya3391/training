@@ -27,7 +27,15 @@ public class Box<T>
     /// <summary>
     /// Creates a box holding the given value.
     /// </summary>
-    public Box(T value) => Value = value;
+
+    // this one is arrow syntax style
+    // public Box(T value) => Value = value;
+
+    // this one is brackets style
+    public Box(T value)
+    {
+        Value = value;
+    }
 
     #endregion
 }

@@ -42,7 +42,7 @@ public enum enmEmployeeRole
     /// <summary>
     /// 'ProjectArchitect' - technical authority, not necessarily a manager.
     /// </summary>
-    ProjectArchitect
+    ProjectArchitect = 999
 }
 
 /// <summary>

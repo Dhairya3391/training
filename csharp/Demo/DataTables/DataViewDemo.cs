@@ -47,11 +47,13 @@ public static class DataViewDemo
         // Real-life use: grid column header clicks sort the view without modifying table row order
         view.RowFilter = string.Empty; // clear filter
         view.Sort = "effort DESC, developer ASC";
+
         Console.WriteLine("sorted by effort DESC, developer ASC:");
         foreach (DataRowView rowView in view)
         {
             Console.WriteLine($"  - {rowView["developer"]}: {rowView["effort"]}h ({rowView["quarter"]})");
         }
+        
 
         // 5. Fast binary searching with Find()
         // Requires the DataView to be sorted on the search key column(s)

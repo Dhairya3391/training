@@ -77,6 +77,9 @@ public static class DataTableDemo
         table.Columns.Add("developer", typeof(string));
         table.Columns.Add("quarter", typeof(string));
         table.Columns.Add("effort", typeof(decimal));
+        // this is other way to add constraints without creating column object explicitly.
+        // DataColumn DcID = table.Columns.Add("effort", typeof(decimal));
+        // DcID.AllowDBNull = true;
 
         // 2. Adding rows (Rows.Add and NewRow)
         table.Rows.Add(null, "ajay", "Q1 FY27", 4.5m);
@@ -126,7 +129,11 @@ public static class DataTableDemo
         Console.WriteLine($"rows remaining after final AcceptChanges: {table.Rows.Count}");
 
         Console.WriteLine();
+        
     }
+    
+    
+    
 
     #endregion
 }
