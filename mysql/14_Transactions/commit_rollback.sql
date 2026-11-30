@@ -13,6 +13,8 @@ START TRANSACTION;
 INSERT INTO contribution (developerId, workType, effort, workDate, evidenceLink, periodId)
 VALUES (4, 'Documentation', 2.0, '2026-06-27', NULL, 4);
 
+select * from contribution where workDate = '2026-06-27';
+
 INSERT INTO review (fromEmployeeId, toEmployeeId, direction, comment, rating, periodId)
 VALUES (2, 4, 'Downward', 'solid docs', 4, 4);
 
@@ -37,4 +39,5 @@ LIMIT 1;
 -- START TRANSACTION;
 -- INSERT INTO contribution (developerId, workType, effort, workDate, periodId)
 -- VALUES (4, 'Testing', 1.0, '2026-06-27', 4);
--- ROLLBACK;  -- the insert above is undone, nothing saved.
+-- ROLLBACK;
+-- the insert above is undone, nothing saved.

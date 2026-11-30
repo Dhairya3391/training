@@ -19,11 +19,15 @@ END$$
 
 DELIMITER ;
 
+select QuarterOf('2022-05-23');
+
 -- Try it on contribution dates.
 SELECT workDate, QuarterOf(workDate) AS quarter
 FROM contribution
 ORDER BY workDate
 LIMIT 5;
+
+select QuaterOf(29-08-2026);
 
 -- Real use: group effort by computed quarter label.
 SELECT QuarterOf(workDate) AS quarter, SUM(effort) AS totalEffort

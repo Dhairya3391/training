@@ -1,6 +1,13 @@
 -- sql syntax revision 24/07
 -- practicing ddl dml dql + constraints and relations. not a real schema.
 -- Author: dhairya
+-- scratch tables (emp, project) - nothing here touches the portal schema.
+-- dropped and rebuilt each run so it stays rerunnable.
+USE appraisal_portal;
+
+DROP TABLE IF EXISTS project;
+DROP TABLE IF EXISTS emp;
+
 -- DDL with constraints
 CREATE TABLE emp (
     id INT PRIMARY KEY,

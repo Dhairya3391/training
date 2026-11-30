@@ -10,9 +10,12 @@ DROP FUNCTION IF EXISTS QuarterOf;
 DELIMITER $$
 
 -- Returns e.g. 'Q1' for '2026-05-12'.
+-- DETERMINISTIC is required: with binary logging on, mysql refuses to
+-- create a function that does not declare how it behaves. The same date
+-- always gives the same quarter, so DETERMINISTIC is accurate here.
 CREATE FUNCTION QuarterOf(d DATE)
 RETURNS VARCHAR(3)
--- ai suggested to add "DETERMINISTIC" so mysql know it's deterministic and can optimize it better.
+DETERMINISTIC
 BEGIN
     RETURN CONCAT('Q', QUARTER(d));
 END $$

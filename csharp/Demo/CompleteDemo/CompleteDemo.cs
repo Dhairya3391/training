@@ -43,7 +43,7 @@ public static class CompleteDemo
             new() { Developer = "khushi", Effort = 3.0m }
         };
 
-        const enmEmployeeRole role = enmEmployeeRole.SrDeveloper;
+        const EnmEmployeeRole role = EnmEmployeeRole.SrDeveloper;
         Console.WriteLine($"role (enum): {role}");
 
         var workDate = new DateTime(2026, 5, 12);

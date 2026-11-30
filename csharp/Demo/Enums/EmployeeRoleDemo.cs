@@ -12,7 +12,7 @@ namespace AppraisalPortal.Training.Enums;
 /// examples doc too, real code there does the same thing, e.g.
 /// enmCreditOrDebit).
 /// </summary>
-public enum enmEmployeeRole
+public enum EnmEmployeeRole
 {
     /// <summary>
     /// 'JrDeveloper' - entry level, no direct reports.
@@ -61,7 +61,7 @@ public static class EnumDemo
     {
         Console.WriteLine("Enum");
 
-        var role = enmEmployeeRole.SrDeveloper;
+        var role = EnmEmployeeRole.SrDeveloper;
         Console.WriteLine($"role as C# enum: {role}");
 
         // ToString() gives back the exact same text mysql's ENUM column stores
@@ -69,7 +69,7 @@ public static class EnumDemo
         Console.WriteLine($"role as db string: {roleForDb}");
 
         // and the other way round, e.g. after reading a row back from the db
-        var parsedBack = Enum.Parse<enmEmployeeRole>("JrDeveloper");
+        var parsedBack = Enum.Parse<EnmEmployeeRole>("JrDeveloper");
         Console.WriteLine($"parsed back from db string: {parsedBack}");
 
         Console.WriteLine();

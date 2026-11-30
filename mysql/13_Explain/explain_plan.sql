@@ -7,14 +7,16 @@
 USE appraisal_portal;
 
 -- Good plan: date-range filter uses idxContributionDate (type: range).
-EXPLAIN
+
+-- added format attribute to get traditional table format
+EXPLAIN FORMAT=TRADITIONAL
 SELECT developerId, SUM(effort)
 FROM contribution
-WHERE (workDate BETWEEN '2026-04-01' AND '2026-06-30')
+WHERE workDate BETWEEN '2026-04-01' AND '2026-06-30'
 GROUP BY developerId;
 
 -- Self-join plan: employee -> manager via idxEmployeeManager.
-EXPLAIN
+EXPLAIN format=traditional
 SELECT e.name, m.name AS manager
 FROM employee e
 LEFT JOIN employee m ON m.id = e.managerId;

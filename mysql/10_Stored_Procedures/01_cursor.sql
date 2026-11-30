@@ -23,7 +23,7 @@ BEGIN
     read_loop: LOOP
         FETCH cur INTO v_effort;
         IF v_done THEN
-            LEAVE read_loop;
+            LEAVE read_loop; 
         END IF;
         SET v_total = v_total + v_effort;
     END LOOP;
