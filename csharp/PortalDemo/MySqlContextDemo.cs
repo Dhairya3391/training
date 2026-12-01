@@ -1,7 +1,12 @@
-// mysql demo using my own MySqlContext, plus crypto wherever it fits.
-// hashing for passwords, hmac to catch edits, aes for private text,
-// rsa for tiny secrets and signatures.
-// Author: dhairya
+// Module: MySqlContextDemo (context + crypto tour)
+// Purpose: Exercise MySqlContext CRUD plus every CryptoHelper primitive.
+// Description: Multi-step flow: fresh schema > tx seed (4 people + Q1) >
+//   employee/period/contribution/review CRUD > salted password check >
+//   HMAC tamper check > AES private-note round-trip through a review row >
+//   RSA token + signature checks. Each crypto block prints true/false for
+//   original vs edited input so tampering is visible. Rerun-safe: schema
+//   resets every run.
+// Original Author: dhairya
 
 using AppraisalPortal.PortalDemo.Common;
 
@@ -9,8 +14,22 @@ namespace AppraisalPortal.PortalDemo;
 
 using System.Security.Cryptography;
 
+/// <summary>
+/// Context + crypto demo. Overall tasks: prove MySqlContext CRUD works and
+/// show where hashing, HMAC, AES and RSA each fit in a portal.
+/// </summary>
 public static class MySqlContextDemo
 {
+    #region Public Methods
+
+    /// <summary>
+    /// Tasks: run the whole tour and print each verdict.
+    /// Called From: Program menu ("3") and "5 run all".
+    /// Process logic: 1) reset; 2) tx seed org+Q1; 3) CRUD slices per
+    /// entity; 4) password hash/verify; 5) HMAC sign/verify + tampered;
+    /// 6) AES encrypt &gt; store in review &gt; decrypt; 7) RSA encrypt +
+    /// sign round-trips. All cleanup is delete-row (no drop at end).
+    /// </summary>
     public static void Run()
     {
         Console.WriteLine("mysql context demo, with crypto where it actually helps");
@@ -18,11 +37,11 @@ public static class MySqlContextDemo
 
         using var ctx = new MySqlContext(ConnectionString);
 
-        // fresh tables
+        // Start clean so ids/prints are predictable every run.
         ctx.ResetSchema();
         Console.WriteLine("created tables fresh");
 
-        // seed a few people and q1 together so it either all saves or nothing does
+        // Seed org + Q1 together so it either all saves or nothing does.
         ctx.RunInTransaction(c =>
         {
             var lead = new PortalEmployee { Name = "dhairya", Email = "dhairya@mail.com", Role = "ProjectLead" };
@@ -62,7 +81,7 @@ public static class MySqlContextDemo
         });
         Console.WriteLine("seeded 4 people with q1 data, total employees " + ctx.CountEmployees());
 
-        // normal employee crud through the context
+        // Employee slice: add sneha, read/promote/delete. Throwaway id each run.
         var sneha = new PortalEmployee { Name = "sneha", Email = "sneha@mail.com", Role = "JrDeveloper", ManagerId = 3 };
         ctx.InsertEmployee(sneha);
         Console.WriteLine("added sneha, she got id " + sneha.Id);
@@ -78,7 +97,7 @@ public static class MySqlContextDemo
         Console.WriteLine("deleted sneha, employees left " + ctx.CountEmployees());
         Console.WriteLine();
 
-        // periods, contributions, reviews
+        // Quarters + work + peer review slice.
         var q2 = new PortalPeriod { QuarterLabel = "Q2 FY27", StartDate = new DateTime(2026, 7, 1), EndDate = new DateTime(2026, 9, 30) };
         ctx.InsertPeriod(q2);
         Console.WriteLine("opened " + q2.QuarterLabel + " with id " + q2.Id);
@@ -102,7 +121,8 @@ public static class MySqlContextDemo
         ctx.DeleteReview(peer.Id);
         Console.WriteLine();
 
-        // hashing, never keep plain passwords. salt makes same password look different.
+        // Passwords: salted hash in DB, verify shows right passes / wrong fails.
+        // Why salt: same "secret123" for two users must look different on disk.
         string stored = CryptoHelper.HashPassword("secret123");
         ctx.InsertUser(new PortalUser { EmployeeId = ajayId, Username = "ajay", PasswordHash = stored });
         var saved = ctx.GetUserByUsername("ajay")!;
@@ -112,7 +132,8 @@ public static class MySqlContextDemo
         ctx.DeleteUser(saved.Id);
         Console.WriteLine();
 
-        // hmac, shared key that proves nobody edited the message
+        // HMAC: shared secret proves the message was not edited in transit.
+        // Example: "ajay did 4.5 hours..." tags ok, same + " edited" fails.
         byte[] hmacKey = CryptoHelper.NewHmacKey();
         string payload = "ajay did 4.5 hours dev in period 1";
         string tag = CryptoHelper.ComputeHmac(payload, hmacKey);
@@ -120,8 +141,8 @@ public static class MySqlContextDemo
         Console.WriteLine("hmac on edited message passes " + CryptoHelper.VerifyHmac(payload + " edited", tag, hmacKey));
         Console.WriteLine();
 
-        // aes from rijndael, one key does both sides. random iv each time.
-        // we keep the encrypted blob in review comment so db never sees plain text.
+        // AES (Rijndael lineage): one key both ways, fresh IV each encrypt.
+        // I stash the blob in a review comment so the DB never sees plain text.
         byte[] aesKey = CryptoHelper.NewAesKey();
         string note = "needs help with joins, keep this private";
         string locked = CryptoHelper.AesEncrypt(note, aesKey);
@@ -132,8 +153,8 @@ public static class MySqlContextDemo
         ctx.DeleteReview(secretReview.Id);
         Console.WriteLine();
 
-        // rsa 2048, key pair. public locks and checks, private opens and signs.
-        // too slow for big data, just using it for a small token and a signature.
+        // RSA-2048: key pair where public locks/verifies, private opens/signs.
+        // Too slow for bulk data, so just a token + a signature here.
         using (RSA rsa = CryptoHelper.CreateRsa2048())
         {
             string token = "bonus ajay q1";
@@ -152,7 +173,17 @@ public static class MySqlContextDemo
         Console.WriteLine();
     }
 
+    #endregion
+
+    #region Private Members
+
+    /// <summary>
+    /// Connection string. Env PORTAL_DB_CONNECTION wins, else local root.
+    /// Possible values: any MySQL conn string. Example: local fallback below.
+    /// </summary>
     static string ConnectionString =>
         Environment.GetEnvironmentVariable("PORTAL_DB_CONNECTION")
         ?? "Server=localhost;Database=appraisal_portal;Uid=root;Pwd=12345678;";
+
+    #endregion
 }

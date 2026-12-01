@@ -1,7 +1,8 @@
 // Module: file stream & binary I/O demo
-// Purpose: demonstrate low-level FileStream, BinaryWriter, BinaryReader, and MemoryStream
-// Description: raw byte manipulation, seeking, typed binary storage, and in-memory streams
-// Author: dhairya
+// Purpose: low-level FileStream, BinaryWriter, BinaryReader, MemoryStream
+// Description: raw byte manipulation, seeking, typed binary storage, and
+//   in-memory streams.
+// Original Author: dhairya
 
 using System.IO;
 using System.Text;
@@ -9,22 +10,27 @@ using System.Text;
 namespace AppraisalPortal.Training.Advanced;
 
 /// <summary>
-/// Demonstrates FileStream, BinaryReader/Writer, MemoryStream, and FileInfo.
-/// Real-life use: handling binary evidence uploads (PDFs, screenshots) in the
-/// Appraisal Portal, verifying file signatures, and reading/writing compact binary records.
+/// Binary side of evidence uploads: magic-byte headers, compact typed
+/// records, RAM buffering before disk. Text helpers live in FileOpsDemo;
+/// this file is the byte-level companion. Longer process flow below since
+/// four stages run back to back.
 /// </summary>
 public static class FileStreamDemo
 {
     #region Public Methods
 
     /// <summary>
-    /// Executes the stream demo: FileStream byte IO &amp; Seek, BinaryWriter/Reader,
-    /// MemoryStream buffering, and FileInfo inspection. Called once from Program.cs.
+    /// Runs four stages in order. Called from Program.cs, once at startup.
+    /// Process: 1) FileStream writes an "APEV" header + payload, seeks back
+    /// to verify, 2) BinaryWriter/Reader round-trip a typed record in exact
+    /// order, 3) MemoryStream buffers bytes in RAM, 4) FileInfo prints
+    /// metadata. Temp folder is removed in finally.
     /// </summary>
     public static void Run()
     {
         Console.WriteLine("Streams (FileStream, BinaryReader/Writer, MemoryStream)");
 
+        // Scratch folder for the demo, e.g. /tmp/appraisal_streams.
         var tempDir = Path.Combine(Path.GetTempPath(), "appraisal_streams");
         Directory.CreateDirectory(tempDir);
         var binaryPath = Path.Combine(tempDir, "contribution_evidence.bin");
@@ -47,14 +53,14 @@ public static class FileStreamDemo
 
                 // Seek back to beginning to verify the header signature
                 fs.Seek(0, SeekOrigin.Begin);
-                byte[] headerBuffer = new byte[4];
+                byte[] headerBuffer = new byte[4]; // 4-byte read window, e.g. 'APEV'
                 int bytesRead = fs.Read(headerBuffer, 0, 4);
                 var headerText = Encoding.ASCII.GetString(headerBuffer, 0, bytesRead);
                 Console.WriteLine($"FileStream: seeked to 0, read header signature: '{headerText}'");
 
                 // Seek forward by 2 bytes from current position
                 fs.Seek(2, SeekOrigin.Current);
-                int specificByte = fs.ReadByte();
+                int specificByte = fs.ReadByte(); // single payload byte, e.g. 0x30
                 Console.WriteLine($"FileStream: seeked to payload byte: 0x{specificByte:X2}");
             } // fs is automatically flushed and closed here by using
 
@@ -72,13 +78,14 @@ public static class FileStreamDemo
             }
 
             // Read typed primitives back in exact same order
+            // Order matters: int, string, decimal, bool — mismatch corrupts the read.
             using (var fsRead = new FileStream(typedDataPath, FileMode.Open, FileAccess.Read))
             using (var br = new BinaryReader(fsRead))
             {
-                int id = br.ReadInt32();
-                string dev = br.ReadString();
-                decimal effort = br.ReadDecimal();
-                bool isApproved = br.ReadBoolean();
+                int id = br.ReadInt32(); // e.g. 101
+                string dev = br.ReadString(); // e.g. 'ajay'
+                decimal effort = br.ReadDecimal(); // e.g. 4.5m
+                bool isApproved = br.ReadBoolean(); // flag, true = approved
 
                 Console.WriteLine($"BinaryReader: parsed id={id}, dev='{dev}', effort={effort}h, approved={isApproved}");
             }

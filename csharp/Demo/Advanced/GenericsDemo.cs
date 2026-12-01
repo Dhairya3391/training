@@ -1,22 +1,23 @@
 // Module: generics demo
 // Purpose: one box class and one method that work for any type
-// Description: Box of string next to Box of decimal, plus the lists the portal lives on
-// Author: dhairya
+// Description: Box of string next to Box of decimal, plus the lists the
+//   portal lives on.
+// Original Author: dhairya
 namespace AppraisalPortal.Training.Advanced;
 
 /// <summary>
-/// A tiny generic box — holds any one value, same logic whatever
-/// the type is. Real-life use: a reusable result wrapper, e.g.
-/// a lookup that returns either an employee or a review.
+/// A tiny generic box — same logic whatever the type. Think reusable result
+/// wrapper: a lookup returning an employee in one place, a review next.
 /// </summary>
-/// <typeparam name="T">the type of value stored</typeparam>
+/// <typeparam name="T">Type of the wrapped value. Possible values: any type,
+/// e.g. string ('ajay') or decimal (4.5m).</typeparam>
 public class Box<T>
 {
     #region Public Properties
 
     /// <summary>
-    /// The wrapped value. The whole point of the class is that this type
-    /// varies per use, a name in one demo and an effort number in the next.
+    /// The wrapped value. Type varies per use — a name here, an effort
+    /// number there. That's the whole point of the class.
     /// </summary>
     public T Value { get; set; }
 
@@ -25,8 +26,10 @@ public class Box<T>
     #region Constructors
 
     /// <summary>
-    /// Creates a box holding the given value.
+    /// Wraps the given value.
     /// </summary>
+    /// <param name="value">Value to hold. Possible values: any T,
+    /// e.g. 'ajay' for Box of string.</param>
 
     // this one is arrow syntax style
     // public Box(T value) => Value = value;
@@ -41,15 +44,18 @@ public class Box<T>
 }
 
 /// <summary>
-/// Runs the generics demo and prints the result to the console.
+/// Generic class, generic collection, generic method — the three shapes in
+/// one run.
 /// </summary>
 public static class GenericsDemo
 {
     #region Public Methods
 
     /// <summary>
-    /// Shows a generic class plus a generic collection
-    /// (List of contributions). Called once from Program.cs.
+    /// Boxes a name and an effort, lists developers, takes a Max. Called
+    /// from Program.cs, once at startup.
+    /// Process: Box of string + Box of decimal, List of string print, then
+    /// Max(4.5m, 3.0m). Worked example for Max: 4.5m wins, prints 4.5.
     /// </summary>
     public static void Run()
     {
@@ -70,8 +76,14 @@ public static class GenericsDemo
     }
 
     /// <summary>
-    /// Returns the larger of two values of any comparable type.
+    /// Larger of two comparable values. Called from Run.
+    /// Process: CompareTo, return the winner. Worked example: Max(4.5m,
+    /// 3.0m) returns 4.5m.
     /// </summary>
+    /// <typeparam name="T">Any comparable type, e.g. decimal or int.</typeparam>
+    /// <param name="a">First value, e.g. 4.5m.</param>
+    /// <param name="b">Second value, e.g. 3.0m.</param>
+    /// <returns>The larger of a and b.</returns>
     public static T Max<T>(T a, T b) where T : IComparable<T> =>
         a.CompareTo(b) >= 0 ? a : b;
 

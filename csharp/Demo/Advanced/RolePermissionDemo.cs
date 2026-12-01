@@ -1,20 +1,21 @@
 // Module: role permissions demo
-// Purpose: answer may this role do that before sensitive actions run
-// Description: in-memory mirror of the permission tables for offline runs
-// Author: dhairya
+// Purpose: answer "may this role do that" before sensitive actions run
+// Description: in-memory mirror of the permission tables for offline runs.
+// Original Author: dhairya
 namespace AppraisalPortal.Training.Advanced;
 
 /// <summary>
-/// Runs the role-permission demo and prints the result.
-/// Real-life use: the API asks "may this role do that" before
-/// every sensitive action (lock a period, view all reviews).
-/// The HashSet per role mirrors the appRolePermission table —
-/// same data, checked in memory.
+/// The API's gatekeeper question — "may this role do that" — answered from
+/// memory here. Each HashSet mirrors the appRolePermission table, so the
+/// check reads the same once the DB is wired in.
 /// </summary>
 public static class RolePermissionDemo
 {
     #region Private Members
 
+    // Grants per role. Key: role name, e.g. 'TeamLead'. Value: HashSet of
+    // permission codes, e.g. 'period.lock'. Unknown roles hold nothing.
+    // I kept this in-memory so the demo runs without MySQL.
     private static readonly Dictionary<string, HashSet<string>> Grants = new()
     {
         ["JrDeveloper"] = ["contribution.create", "review.give", "review.view.own"],
@@ -28,15 +29,22 @@ public static class RolePermissionDemo
     #region Public Methods
 
     /// <summary>
-    /// Checks whether a role holds a permission code.
-    /// Unknown roles hold nothing.
+    /// Membership test against Grants. Called from Run. Process: look up
+    /// the role, check the set contains the code. Unknown role is false.
     /// </summary>
+    /// <param name="role">string role name. Possible values: 'JrDeveloper',
+    /// 'SrDeveloper', 'TeamLead', 'ProjectLead', e.g. 'TeamLead'.</param>
+    /// <param name="permission">string dotted code. Possible values:
+    /// 'period.lock', 'review.view.all', 'user.manage', etc.,
+    /// e.g. 'period.lock'.</param>
+    /// <returns>bool true when the role holds the permission.</returns>
     public static bool HasPermission(string role, string permission) =>
         Grants.TryGetValue(role, out var held) && held.Contains(permission);
 
     /// <summary>
-    /// Checks period.lock for two roles. Called once from
-    /// Program.cs.
+    /// Asks period.lock for two roles. Called from Program.cs, once at
+    /// startup. Process: HasPermission for TeamLead (expect false) and
+    /// ProjectLead (expect true), print both.
     /// </summary>
     public static void Run()
     {

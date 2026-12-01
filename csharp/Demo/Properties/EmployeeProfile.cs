@@ -1,23 +1,29 @@
 // Module: get/set properties demo
-// Purpose: compare a plain auto-property against one with real validation logic
-// Description: role is checked against the same role list the database uses
-// Author: dhairya
+// Purpose: compare a plain auto-property against one with validation logic
+// Description: Role is checked against the same role list the database uses,
+//   so a bad value fails here in code, not just at insert time.
+// Original Author: dhairya
 namespace AppraisalPortal.Training.Properties;
 
 /// <summary>
-/// A developer's profile info - mostly here to compare a plain
-/// auto-property against one with real get/set logic behind it.
+/// A developer's profile, mostly to feel the difference between a plain
+/// auto-property and one with real logic behind it. Took me a while to see
+/// why you'd bother with a backing field — the Role setter below is why.
 /// </summary>
 public class EmployeeProfile
 {
     #region Private Members
 
+    // The only roles the setter accepts. string[], fixed list, e.g.
+    // 'SrDeveloper'. Mirrors the ENUM on the employee table in mysql.
     private static readonly string[] AllowedRoles =
     [
         "JrDeveloper", "SrDeveloper", "TeamLead",
         "AssistantProjectLead", "ProjectLead", "ProjectArchitect"
     ];
 
+    // Backing field for Role. string, always one of AllowedRoles,
+    // e.g. 'JrDeveloper' initially.
     private string _role = "JrDeveloper";
 
     #endregion
@@ -25,24 +31,23 @@ public class EmployeeProfile
     #region Public Properties
 
     /// <summary>
-    /// Plain auto-property, no logic - compiler makes the backing field
-    /// for you.
+    /// Plain auto-property, no logic — compiler makes the backing field.
+    /// Possible values: any string, e.g. 'ajay'.
     /// </summary>
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
-    /// init instead of set : can only be set while the object is being
-    /// constructed, locked after that. found this while looking for a
-    /// "half-readonly" property, seems like the right fit for an email.
+    /// init instead of set, so it locks after construction. I went with
+    /// this for email after looking for a "half-readonly" option.
+    /// Possible values: any string, e.g. 'ajay@mail.com'.
     /// </summary>
     public string Email { get; init; } = string.Empty;
 
     /// <summary>
-    /// This is the "real" property with a backing field and custom set
-    /// logic, vs Name above which is just a plain auto-property. checks
-    /// against the same list of roles as the enum on the employee table
-    /// in mysql, so a bad role gets caught here in code too, not just at
-    /// the db.
+    /// The "real" property: custom setter validates against AllowedRoles.
+    /// Possible values: one of 'JrDeveloper', 'SrDeveloper', 'TeamLead',
+    /// 'AssistantProjectLead', 'ProjectLead', 'ProjectArchitect',
+    /// e.g. 'SrDeveloper'. Anything else throws.
     /// </summary>
     public string Role
     {
@@ -56,8 +61,8 @@ public class EmployeeProfile
     }
 
     /// <summary>
-    /// No set at all here, just computed from Name and Role whenever it's
-    /// read.
+    /// Computed from Name + Role on every read, e.g. "ajay (SrDeveloper)".
+    /// No setter at all.
     /// </summary>
     public string DisplayLabel => $"{Name} ({Role})";
 
@@ -65,14 +70,16 @@ public class EmployeeProfile
 }
 
 /// <summary>
-/// Runs the get/set properties demo and prints the result to the console.
+/// Entry point for this topic. Shows a good Role and one rejected value.
 /// </summary>
 public static class GetSetDemo
 {
     #region Public Methods
 
     /// <summary>
-    /// Runs this topic's demo, called once from Program.cs.
+    /// Runs the topic. Called from Program.cs, once at startup.
+    /// Process: builds a profile with a valid role, prints its label,
+    /// then tries an invalid role ('Intern') to show the setter guard.
     /// </summary>
     public static void Run()
     {

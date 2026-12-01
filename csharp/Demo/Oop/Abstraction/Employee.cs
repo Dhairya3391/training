@@ -1,23 +1,23 @@
 // Module: abstraction demo, base class
 // Purpose: force every employee type to define its own bonus rule
-// Description: abstract Employee plus Developer, TeamLead and a sealed locked period
-// Author: dhairya
+// Description: abstract Employee plus Developer, TeamLead and a sealed
+//   locked period live in this folder.
+// Original Author: dhairya
 namespace AppraisalPortal.Training.Oop.Abstraction;
 
 /// <summary>
-/// This is my attempt at "abstraction" - Employee says every employee type
-/// HAS to have a way to describe bonus eligibility, but doesn't say how.
-/// each role figures that out on its own in Developer.cs / TeamLead.cs.
-/// also <c>new Employee("x")</c> on its own won't compile since it's
-/// abstract, which makes sense - what would a plain "Employee" bonus rule
-/// even mean.
+/// My take on abstraction: Employee says every role MUST describe bonus
+/// eligibility, but never says how. Developer and TeamLead each answer
+/// differently. Also, new Employee("x") won't compile since it's abstract —
+/// which feels right, a plain "Employee" bonus rule would mean nothing.
 /// </summary>
 public abstract class Employee
 {
     #region Public Properties
 
     /// <summary>
-    /// The employee's name, set once in the constructor.
+    /// Employee name. Possible values: any string, e.g. 'ajay'.
+    /// Set once via the constructor.
     /// </summary>
     public string Name { get; }
 
@@ -26,9 +26,9 @@ public abstract class Employee
     #region Constructors
 
     /// <summary>
-    /// Base constructor, only callable from a derived class
-    /// (Employee itself can't be instantiated).
+    /// Base constructor, callable only from a derived class.
     /// </summary>
+    /// <param name="name">string, employee name, e.g. 'ajay'.</param>
     protected Employee(string name) => Name = name;
 
     #endregion
@@ -36,10 +36,15 @@ public abstract class Employee
     #region Public Methods
 
     /// <summary>
-    /// Each role decides its own bonus rule - Developer and
-    /// TeamLead both override this differently. Units come straight from
-    /// the database: contribution.effort hours and review.rating average.
+    /// Each role's bonus rule. Called from AbstractionDemo.Run through the
+    /// base type. Process is role-specific — see the overrides.
     /// </summary>
+    /// <param name="totalEffortLogged">decimal hours from
+    /// contribution.effort, e.g. 22.5m.</param>
+    /// <param name="averageRatingReceived">double average of review.rating,
+    /// e.g. 4.5.</param>
+    /// <returns>string eligibility sentence naming the role and the rule,
+    /// e.g. "ajay (Developer): eligible - needs 20h effort ...".</returns>
     public abstract string DescribeBonusEligibility(decimal totalEffortLogged, double averageRatingReceived);
 
     #endregion

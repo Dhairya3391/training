@@ -1,6 +1,10 @@
-// Interactive console menu. Pick what to run, or run all.
-// run with: dotnet run --project csharp/PortalDemo
-// Author: dhairya
+// Module: Program (console entry point)
+// Purpose: Offer the interactive demo menu for PortalDemo.
+// Description: Top-level statements only, no classes here. Loops the
+//   1-5 / 0 menu and dispatches to OrmDemo, CrudDemo,
+//   MySqlContextDemo and PortalFlow. Choice "5" runs everything
+//   in menu order for a full walkthrough.
+// Original Author: dhairya
 
 using AppraisalPortal.PortalDemo;
 
@@ -18,9 +22,13 @@ while (true)
     Console.WriteLine("  0. Exit");
     Console.Write("Pick: ");
 
+    // Possible values: "0"-"5" (anything else falls to default
+    // retry). Example: "4" runs PortalFlow only.
     string? choice = Console.ReadLine();
     Console.WriteLine();
 
+    // One case per demo. I keep "5" as fall-through calls rather
+    // than a helper so the run order is obvious here.
     switch (choice?.Trim())
     {
         case "1":

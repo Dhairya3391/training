@@ -1,26 +1,30 @@
 // Module: DataView demo
-// Purpose: show sorting, filtering, searching, and UI projection over a DataTable
-// Description: RowFilter expressions, multi-column Sort, binary search with Find, ToTable distinct export, and two-way sync
-// Author: dhairya
+// Purpose: show sorting, filtering, searching, and UI projection over data
+// Description: RowFilter expressions, multi-column Sort, binary search with
+//   Find, ToTable distinct export, and two-way sync.
+// Original Author: dhairya
 
 using System.Data;
 
 namespace AppraisalPortal.Training.DataTables;
 
 /// <summary>
-/// Runs the DataView demo and prints the result to the console.
-/// Real-life use: UI grids in desktop/web forms bind directly to a
-/// DataView (or table.DefaultView) to support instant client-side
-/// filtering, header-click sorting, and distinct dropdowns without
-/// re-querying MySQL.
+/// The view layer over the table above. Grids bind to this, not the raw
+/// table — filtering and header-click sorting happen here without
+/// re-querying MySQL. Took a bit to see DefaultView vs a new DataView are
+/// just two lenses over the same rows.
 /// </summary>
 public static class DataViewDemo
 {
     #region Public Methods
 
     /// <summary>
-    /// Demonstrates RowFilter, Sort, Find, RowStateFilter, ToTable projections,
-    /// and two-way data synchronization. Called once from Program.cs.
+    /// Exercises filter, sort, Find, ToTable, and two-way sync. Called from
+    /// Program.cs, once at startup.
+    /// Process (7 steps): 1) borrow the sample table, 2) wrap it in a view,
+    /// 3) RowFilter to Q1 high-effort rows, 4) clear + multi-column Sort,
+    /// 5) binary Find on developer, 6) ToTable distinct + projection,
+    /// 7) edit through the view to prove the table follows.
     /// </summary>
     public static void Run()
     {
@@ -38,6 +42,8 @@ public static class DataViewDemo
         // Real-life use: filter the contributions grid by quarter and high effort
         view.RowFilter = "quarter = 'Q1 FY27' AND effort >= 3.0";
         Console.WriteLine($"filtered (quarter = 'Q1 FY27' AND effort >= 3.0): {view.Count} rows");
+
+        // Purpose of loop: show each surviving row after the filter.
         foreach (DataRowView rowView in view)
         {
             Console.WriteLine($"  - {rowView["developer"]} ({rowView["effort"]}h, {rowView["type"]})");
@@ -49,16 +55,17 @@ public static class DataViewDemo
         view.Sort = "effort DESC, developer ASC";
 
         Console.WriteLine("sorted by effort DESC, developer ASC:");
+
+        // Purpose of loop: show the new display order; table order is untouched.
         foreach (DataRowView rowView in view)
         {
             Console.WriteLine($"  - {rowView["developer"]}: {rowView["effort"]}h ({rowView["quarter"]})");
         }
-        
 
         // 5. Fast binary searching with Find()
         // Requires the DataView to be sorted on the search key column(s)
         view.Sort = "developer";
-        var searchDev = "khushi";
+        var searchDev = "khushi"; // string developer name to find, e.g. 'khushi'
         var foundIndex = view.Find(searchDev);
         if (foundIndex != -1)
         {

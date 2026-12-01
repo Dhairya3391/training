@@ -1,26 +1,33 @@
 // Module: DataTable demo
-// Purpose: build and manage an in-memory contributions table with schema, CRUD, and change tracking
-// Description: schema definition, PrimaryKey, AutoIncrement, Select queries, RowState lifecycle, and AcceptChanges
-// Author: dhairya
+// Purpose: build and manage an in-memory contributions table with schema,
+//   CRUD, and change tracking
+// Description: schema definition, PrimaryKey, AutoIncrement, Select queries,
+//   RowState lifecycle, and AcceptChanges.
+// Original Author: dhairya
 
 using System.Data;
 
 namespace AppraisalPortal.Training.DataTables;
 
 /// <summary>
-/// Runs the DataTable demo and prints the result to the console.
-/// Real-life use: the contributions grid in the portal can bind
-/// straight to a DataTable when data comes back from MySQL via a
-/// DataAdapter. Also manages in-memory caching and change tracking.
+/// In-memory contributions grid. I kept this around because the portal's
+/// grid can bind straight to a DataTable when rows come back from MySQL
+/// via a DataAdapter — same shape, plus free change tracking.
 /// </summary>
 public static class DataTableDemo
 {
     #region Public Methods
 
     /// <summary>
-    /// Creates and populates a sample contributions DataTable with
-    /// schema constraints and primary keys. Reusable by DataViewDemo.
+    /// Builds the shared sample table other demos reuse. Called from
+    /// DataViewDemo.Run and usable anywhere a small contribution set helps.
+    /// Process: defines id/developer/quarter/effort/type columns with a PK,
+    /// loads five rows, then commits so every row starts Unchanged.
     /// </summary>
+    /// <returns>DataTable named 'contribution' with 5 committed rows.
+    /// Columns: id (int, auto-increment PK), developer (string,
+    /// e.g. 'ajay'), quarter (string, e.g. 'Q1 FY27'), effort (decimal,
+    /// e.g. 4.5m), type (string, e.g. 'feature').</returns>
     public static DataTable CreateSampleTable()
     {
         var table = new DataTable("contribution");
@@ -59,8 +66,11 @@ public static class DataTableDemo
     }
 
     /// <summary>
-    /// Demonstrates schema definition, row operations, PrimaryKey lookups,
-    /// Select filtering, and the DataRowState lifecycle. Called from Program.cs.
+    /// Walks schema, row ops, PK lookup, Select filtering, and the RowState
+    /// lifecycle. Called from Program.cs, once at startup.
+    /// Process (6 steps): 1) schema + auto-increment, 2) add rows two ways,
+    /// 3) Find by PK, 4) Select with filter + sort, 5) Added-Unchanged-
+    /// Modified-Deleted cycle, 6) Delete vs Remove cleanup.
     /// </summary>
     public static void Run()
     {
@@ -129,11 +139,7 @@ public static class DataTableDemo
         Console.WriteLine($"rows remaining after final AcceptChanges: {table.Rows.Count}");
 
         Console.WriteLine();
-        
     }
-    
-    
-    
 
     #endregion
 }

@@ -1,61 +1,63 @@
 // Module: enumerations demo
 // Purpose: show the six employee roles as a type instead of loose strings
-// Description: converts both ways to the matching text the database column stores
-// Author: dhairya
+// Description: converts both ways to the matching text the database column
+//   stores, so C# and mysql stay in agreement.
+// Original Author: dhairya
 namespace AppraisalPortal.Training.Enums;
 
 /// <summary>
-/// The 6 roles an employee can have - mirrors the role ENUM on the
-/// employee table in mysql, just typed in C# instead of validated only
-/// at insert time. Named enmEmployeeRole, not EmployeeRoleEnum - that's
-/// the prefix style the C# guidelines doc uses (checked the commenting
-/// examples doc too, real code there does the same thing, e.g.
-/// enmCreditOrDebit).
+/// The 6 roles an employee can have. Mirrors the role ENUM on the employee
+/// table, just typed in C# instead of validated only at insert time. Named
+/// enmEmployeeRole — kept the prefix style from the guidelines doc
+/// (their example does enmCreditOrDebit the same way).
 /// </summary>
 public enum EnmEmployeeRole
 {
     /// <summary>
-    /// 'JrDeveloper' - entry level, no direct reports.
+    /// Junior developer. DB text: 'JrDeveloper'. Entry level, no reports.
     /// </summary>
     JrDeveloper,
 
     /// <summary>
-    /// 'SrDeveloper' - experienced individual contributor, no direct reports.
+    /// Senior developer. DB text: 'SrDeveloper'. Experienced IC, no reports.
     /// </summary>
     SrDeveloper,
 
     /// <summary>
-    /// 'TeamLead' - manages a small group of developers.
+    /// Team lead. DB text: 'TeamLead'. Manages a small group of developers.
     /// </summary>
     TeamLead,
 
     /// <summary>
-    /// 'AssistantProjectLead' - one level under ProjectLead.
+    /// Assistant project lead. DB text: 'AssistantProjectLead'. One level
+    /// under ProjectLead.
     /// </summary>
     AssistantProjectLead,
 
     /// <summary>
-    /// 'ProjectLead' - owns the project, top of the org chart in this demo.
+    /// Project lead. DB text: 'ProjectLead'. Owns the project.
     /// </summary>
     ProjectLead,
 
     /// <summary>
-    /// 'ProjectArchitect' - technical authority, not necessarily a manager.
+    /// Technical authority, not necessarily a manager. DB text:
+    /// 'ProjectArchitect'. Value 999 keeps it apart from the 0-4 range on
+    /// purpose, so legacy numeric mappings don't collide.
     /// </summary>
     ProjectArchitect = 999
 }
 
 /// <summary>
-/// Runs the enum demo and prints the result to the console.
+/// Entry point for this topic. Round-trips the enum to DB text and back.
 /// </summary>
 public static class EnumDemo
 {
     #region Public Methods
 
     /// <summary>
-    /// Shows converting the enum to/from the same text mysql
-    /// stores in the role column, since that's how it'll actually get used
-    /// once the db layer is wired up. Called once from Program.cs.
+    /// Runs the topic. Called from Program.cs, once at startup.
+    /// Process: picks SrDeveloper, converts to string for the DB, then
+    /// parses a DB string back — the two directions the real code needs.
     /// </summary>
     public static void Run()
     {

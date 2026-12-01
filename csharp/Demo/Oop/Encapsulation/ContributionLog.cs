@@ -1,20 +1,22 @@
 // Module: encapsulation demo
-// Purpose: guard effort hours behind a validated setter only AdjustEffort can use
-// Description: mirrors the non-negative CHECK the database puts on effort, in C#
-// Author: dhairya
+// Purpose: guard effort hours behind a validated setter only AdjustEffort uses
+// Description: mirrors the non-negative CHECK the database puts on effort,
+//   but enforced in C#.
+// Original Author: dhairya
 namespace AppraisalPortal.Training.Oop.Encapsulation;
 
 /// <summary>
-/// The point of encapsulation I think is not letting other code just set
-/// Effort to whatever - the setter is private, so the only way to change
-/// it after creating the object is through AdjustEffort() below, which
-/// checks the value first. same rule as the <c>check (effort &gt;= 0)</c>
-/// constraint on contribution.effort in mysql, just on the C# side too.
+/// Encapsulation as I get it: don't let outside code set Effort freely.
+/// The setter is private, so after construction the only route in is
+/// AdjustEffort() below, which re-runs the same check. Same rule as the
+/// check (effort &gt;= 0) constraint on contribution.effort in mysql.
 /// </summary>
 public class ContributionLog
 {
     #region Private Members
 
+    // Backing field for Effort. decimal hours, always >= 0,
+    // e.g. 4.5m. Guarded by the private setter, never set directly.
     private decimal _effort;
 
     #endregion
@@ -22,19 +24,20 @@ public class ContributionLog
     #region Public Properties
 
     /// <summary>
-    /// What kind of work this was. Matches the workType column values
-    /// in the database, so API input maps one to one.
+    /// Kind of work. Possible values: DB workType texts, e.g. 'Development'.
+    /// Set once, read-only after.
     /// </summary>
     public string WorkType { get; }
 
     /// <summary>
-    /// The date the work happened. Decides the quarter on insert.
+    /// Date the work happened. Possible values: any calendar date,
+    /// e.g. 2026-05-12. Decides the quarter on insert.
     /// </summary>
     public DateOnly WorkDate { get; }
 
     /// <summary>
-    /// Hours logged. Setter is private and validated - can't go negative,
-    /// same rule mysql enforces with a CHECK constraint.
+    /// Hours logged. Possible values: any decimal >= 0, e.g. 4.5m.
+    /// Setter is private and validated — can't go negative.
     /// </summary>
     public decimal Effort
     {
@@ -52,9 +55,13 @@ public class ContributionLog
     #region Constructors
 
     /// <summary>
-    /// Creates a contribution log entry, effort goes through the
-    /// validated setter above.
+    /// Creates one log entry. Effort flows through the validated setter.
     /// </summary>
+    /// <param name="workType">string, kind of work. Possible values: DB
+    /// workType texts, e.g. 'Development'.</param>
+    /// <param name="effort">decimal hours, must be >= 0, e.g. 4.5m.</param>
+    /// <param name="workDate">DateOnly, when it happened,
+    /// e.g. 2026-05-12.</param>
     public ContributionLog(string workType, decimal effort, DateOnly workDate)
     {
         WorkType = workType;
@@ -67,24 +74,28 @@ public class ContributionLog
     #region Public Methods
 
     /// <summary>
-    /// The only way to change effort after construction - goes
-    /// through the Effort setter above, so the negative check still runs.
+    /// Only way to change effort after construction. Called from
+    /// EncapsulationDemo.Run. Process: adds delta via the Effort setter,
+    /// so the negative check still runs.
     /// </summary>
-    /// <param name="delta">amount to add (or subtract, if negative) from the current effort</param>
+    /// <param name="delta">decimal hours to add; negative subtracts.
+    /// Possible values: any decimal that keeps the total >= 0,
+    /// e.g. 1.5m or -10m (rejected).</param>
     public void AdjustEffort(decimal delta) => Effort += delta;
 
     #endregion
 }
 
 /// <summary>
-/// Runs the encapsulation demo and prints the result to the console.
+/// Entry point for this topic. Shows a legal adjustment and one rejection.
 /// </summary>
 public static class EncapsulationDemo
 {
     #region Public Methods
 
     /// <summary>
-    /// Runs this topic's demo, called once from Program.cs.
+    /// Runs the topic. Called from Program.cs, once at startup.
+    /// Process: logs 4.5h, adds 1.5h, then tries -10m to trip the guard.
     /// </summary>
     public static void Run()
     {

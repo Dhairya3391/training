@@ -1,19 +1,21 @@
 // Module: abstraction demo runner
-// Purpose: run the bonus eligibility examples for both roles plus the sealed period
-// Description: entry point for this topic, called once from Program.cs
-// Author: dhairya
+// Purpose: run bonus examples for both roles plus the sealed period
+// Description: entry point for this topic, called once from Program.cs.
+// Original Author: dhairya
 namespace AppraisalPortal.Training.Oop.Abstraction;
 
 /// <summary>
-/// Runs the abstraction (and sealed class) demo and prints the result to
-/// the console.
+/// Ties the abstraction files together: two bonus rules through one base
+/// type, plus the sealed period print.
 /// </summary>
 public static class AbstractionDemo
 {
     #region Public Methods
 
     /// <summary>
-    /// Runs this topic's demo, called once from Program.cs.
+    /// Runs the topic. Called from Program.cs, once at startup.
+    /// Process: builds a Developer + TeamLead behind Employee[], asks each
+    /// for eligibility, then prints one locked quarter.
     /// </summary>
     public static void Run()
     {

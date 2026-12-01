@@ -1,22 +1,26 @@
 // Module: interfaces demo, Slack sender
-// Purpose: second INotifier implementation so the runner can swap senders freely
-// Description: prints to console, proves the caller depends on the contract only
-// Author: dhairya
+// Purpose: second INotifier implementation so the runner can swap senders
+// Description: prints to console; proves the caller depends on the contract
+//   only.
+// Original Author: dhairya
 namespace AppraisalPortal.Training.Oop.Interfaces;
 
 /// <summary>
-/// Sends a notification by "Slack" (just prints to console for this demo).
+/// "Sends" by Slack — same console-print trick as EmailNotifier, so the
+/// demo can hold both behind one List of INotifier.
 /// </summary>
 public class SlackNotifier : INotifier
 {
     #region Public Methods
 
     /// <summary>
-    /// Sends through this notifier. Recipient and message mean the same
-    /// for every notifier, see INotifier.
+    /// Sends through Slack. Called from InterfaceDemo.Run via INotifier.
+    /// Process: writes one formatted line to the console.
     /// </summary>
-    /// <param name="recipient">who the message is for</param>
-    /// <param name="message">the text to send</param>
+    /// <param name="recipient">string, destination handle, e.g. 'hardd'.
+    /// Same meaning for every notifier, see INotifier.</param>
+    /// <param name="message">string, body text, e.g. 'ajay submitted a new
+    /// review for Q1 FY27.'</param>
     public void Notify(string recipient, string message) =>
         Console.WriteLine($"Slack message to {recipient}: {message}");
 

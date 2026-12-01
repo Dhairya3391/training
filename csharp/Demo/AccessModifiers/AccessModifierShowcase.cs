@@ -1,22 +1,27 @@
 // Module: scope and accessibility demo
 // Purpose: show what each access modifier actually restricts
-// Description: one property per modifier, plus a derived class proving protected access
-// Author: dhairya
+// Description: one property per modifier, plus a derived class proving
+//   protected access. No live data, just Console output.
+// Original Author: dhairya
 namespace AppraisalPortal.Training.AccessModifiers;
 
 /// <summary>
-/// Small class just to see what each of the 4 access modifiers actually
-/// restricts, one property per modifier.
+/// One property per modifier so you can see the restriction in one place.
+/// I wrote this after mixing up internal vs protected — this layout finally
+/// made it stick.
 /// </summary>
 internal class AccessLevelShowcase
 {
     #region Private Members
 
-    // notes to self on the 4 modifiers, easiest ones first:
+    // Quick notes to self, easiest first:
     // public    - anyone, anywhere, even other assemblies
-    // private   - only this exact class (default if you don't write anything)
-    // internal  - anywhere in this project, but not from another assembly
+    // private   - only this exact class (default if you write nothing)
+    // internal  - anywhere in this project, not from another assembly
     // protected - this class + whatever inherits from it
+
+    // Hashed secret, e.g. "hashed-value". string, never null here.
+    // Private because nothing outside this class has any business reading it.
     private string _passwordHash = "hashed-value";
 
     #endregion
@@ -24,18 +29,20 @@ internal class AccessLevelShowcase
     #region Public Properties
 
     /// <summary>
-    /// Anyone can read/set this, from any assembly.
+    /// Freely readable/writable. Possible values: any short string,
+    /// e.g. 'SrDeveloper'.
     /// </summary>
     public string Role { get; set; } = "SrDeveloper";
 
     /// <summary>
-    /// Only this class, and anything that inherits from it, can read/set this.
+    /// This class plus derived classes only. Possible values: any int,
+    /// e.g. 3 years.
     /// </summary>
     protected int YearsOfExperience { get; set; } = 3;
 
     /// <summary>
-    /// Anywhere in this project (this .csproj) can read/set this, just not
-    /// from another assembly.
+    /// Anywhere in this .csproj, not from another assembly.
+    /// Possible values: any team name, e.g. 'Platform'.
     /// </summary>
     internal string TeamName { get; set; } = "Platform";
 
@@ -44,10 +51,12 @@ internal class AccessLevelShowcase
     #region Public Methods
 
     /// <summary>
-    /// Shows that _passwordHash is reachable from in here, even
-    /// though nothing outside this class can touch it directly.
+    /// Proves _passwordHash is reachable from inside the class even though
+    /// nothing outside can touch it. Called from AccessModifiersDemo.Run.
+    /// Process: just formats the private field into a message.
     /// </summary>
-    /// <returns>a message including the private field's value</returns>
+    /// <returns>string message including the hash, e.g. "_passwordHash is
+    /// only readable from inside the class: hashed-value".</returns>
     public string DescribePrivateAccess() =>
         $"_passwordHash is only readable from inside the class: {_passwordHash}";
 
@@ -55,18 +64,20 @@ internal class AccessLevelShowcase
 }
 
 /// <summary>
-/// Inherits AccessLevelShowcase just to prove YearsOfExperience (protected
-/// on the base class) is reachable from here.
+/// Exists only to prove the protected member above is reachable from a
+/// derived class. No new state of its own.
 /// </summary>
 internal class SeniorAccessLevelShowcase : AccessLevelShowcase
 {
     #region Public Methods
 
     /// <summary>
-    /// Shows YearsOfExperience is reachable here because it's
-    /// protected on the base class, not private.
+    /// Reads the inherited protected property to prove it is visible here.
+    /// Called from AccessModifiersDemo.Run. Process: formats the inherited
+    /// value into a message.
     /// </summary>
-    /// <returns>a message including the inherited protected property</returns>
+    /// <returns>string message with the years value, e.g. "YearsOfExperience
+    /// is visible to a derived class: 3".</returns>
     public string DescribeProtectedAccess() =>
         $"YearsOfExperience is visible to a derived class: {YearsOfExperience}";
 
@@ -74,14 +85,17 @@ internal class SeniorAccessLevelShowcase : AccessLevelShowcase
 }
 
 /// <summary>
-/// Runs the access modifier demo and prints the result to the console.
+/// Entry point for this topic. Prints each accessibility case in turn.
 /// </summary>
 public static class AccessModifiersDemo
 {
     #region Public Methods
 
     /// <summary>
-    /// Runs this topic's demo, called once from Program.cs.
+    /// Runs the topic. Called from Program.cs, once at startup.
+    /// Process: creates both classes above, prints public/internal values
+    /// directly, then prints the two Describe* messages that reach the
+    /// hidden members legally.
     /// </summary>
     public static void Run()
     {

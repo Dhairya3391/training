@@ -1,44 +1,56 @@
 // Module: database with C# demo
 // Purpose: walk the full contribution CRUD cycle the portal needs
-// Description: runs on a list shaped like the table, real MySQL code kept as reference
-// Author: dhairya
+// Description: runs on a list shaped like the table; real MySQL code kept
+//   as reference in RealCrudSql.
+// Original Author: dhairya
 namespace AppraisalPortal.Training.Advanced;
 
 /// <summary>
-/// A contribution the portal stores. Property names match the contribution
-/// table columns in project/schema.sql.
+/// Contribution row as the portal stores it. Names match the contribution
+/// table columns in project/schema.sql on purpose, so the list below reads
+/// like the real table.
 /// </summary>
 public class DbContribution
 {
     #region Public Properties
 
+    /// <summary>
+    /// Row id. Possible values: any positive int, e.g. 1.
+    /// </summary>
     public int Id { get; set; }
 
+    /// <summary>
+    /// Who logged it. Possible values: a login name, e.g. 'ajay'.
+    /// </summary>
     public string Developer { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Hours logged. Possible values: any decimal >= 0, e.g. 4.5m.
+    /// </summary>
     public decimal Effort { get; set; }
 
     #endregion
 }
 
 /// <summary>
-/// Runs the Database-with-C# demo and prints the result.
-/// Real-life use: contribution CRUD against MySQL. The list below
-/// stands in for the table so the demo runs without a live DB;
-/// the real ADO.NET code is shown in RealCrudSql() as a comment.
+/// CRUD without a live DB. I kept the "table" an in-memory list so the demo
+/// runs offline; the genuine ADO.NET sits in RealCrudSql for reference.
 /// </summary>
 public static class DatabaseDemo
 {
     #region Public Methods
 
     /// <summary>
-    /// Create/Read/Update/Delete on an in-memory list shaped
-    /// like the contribution table. Called once from Program.cs.
+    /// Create/Read/Update/Delete on a list shaped like contribution. Called
+    /// from Program.cs, once at startup.
+    /// Process (4 steps): insert khushi, update ajay's effort to 5.0,
+    /// read it back, delete khushi — printing counts after each write.
     /// </summary>
     public static void Run()
     {
         Console.WriteLine("Database with C# (CRUD)");
 
+        // In-memory stand-in for the contribution table, 1 row to start.
         List<DbContribution> table =
         [
             new() { Id = 1, Developer = "ajay", Effort = 4.5m }
@@ -56,8 +68,9 @@ public static class DatabaseDemo
     }
 
     /// <summary>
-    /// The same CRUD against a real MySQL database with ADO.NET.
-    /// Not executed here (needs a live server) — reference only.
+    /// Same CRUD against real MySQL with ADO.NET. Reference only — never
+    /// called, needs a live server. Kept here so the list demo above can
+    /// be compared line for line with genuine SQL.
     /// <code>
     /// using var conn = new MySqlConnection("Server=localhost;Database=appraisal_portal;Uid=root;Pwd=...;");
     /// conn.Open();
