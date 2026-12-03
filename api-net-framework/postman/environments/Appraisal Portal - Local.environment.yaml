@@ -1,0 +1,32 @@
+name: Appraisal Portal API - Local
+values:
+  - key: baseUrl
+    value: 'http://localhost:52341'
+  - key: token
+    value: ''
+  - key: srToken
+    value: ''
+  - key: tlToken
+    value: ''
+  - key: plToken
+    value: ''
+  - key: etag
+    value: ''
+  - key: summaryEtag
+    value: ''
+  - key: contributionId
+    value: '1'
+  - key: userRole
+    value: ''
+  - key: invalidToken
+    value: not-a-real-token
+  - key: developer
+    value: ajay
+  - key: contributionType
+    value: Development
+  - key: effort
+    value: '2.5'
+  - key: workDate
+    value: '2026-11-03'
+  - key: evidenceLink
+    value: 'https://example.com/evidence/dd-1'

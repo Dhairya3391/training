@@ -1,0 +1,30 @@
+[
+  {
+    "developer": "ajay",
+    "contributionType": "Development",
+    "effort": 2.5,
+    "workDate": "2026-11-03",
+    "evidenceLink": "https://example.com/evidence/dd-1"
+  },
+  {
+    "developer": "sara",
+    "contributionType": "Testing",
+    "effort": 3.25,
+    "workDate": "2026-11-04",
+    "evidenceLink": "https://example.com/evidence/dd-2"
+  },
+  {
+    "developer": "tanvi",
+    "contributionType": "CodeReview",
+    "effort": 1.5,
+    "workDate": "2026-11-05",
+    "evidenceLink": "https://example.com/evidence/dd-3"
+  },
+  {
+    "developer": "priya",
+    "contributionType": "Documentation",
+    "effort": 2.0,
+    "workDate": "2026-11-06",
+    "evidenceLink": "https://example.com/evidence/dd-4"
+  }
+]

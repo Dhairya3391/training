@@ -1,0 +1,24 @@
+$kind: http-request
+name: 23 CORS Preflight - Allowed Origin (expect 204)
+method: OPTIONS
+url: '{{baseUrl}}/api/v1/contributions'
+order: 1400
+description: Browser preflight for the allowed frontend origin. ASP.NET Core answers **204** with the CORS headers.
+headers:
+- key: Origin
+  value: http://localhost:3000
+- key: Access-Control-Request-Method
+  value: GET
+scripts:
+- type: afterResponse
+  language: text/javascript
+  code: |-
+    pm.test("Allowed preflight returns 204", function () {
+        pm.response.to.have.status(204);
+    });
+    pm.test("Allow-Origin echoes localhost:3000", function () {
+        pm.expect(pm.response.headers.get("Access-Control-Allow-Origin")).to.eql("http://localhost:3000");
+    });
+    pm.test("Allow-Methods includes GET", function () {
+        pm.expect(pm.response.headers.get("Access-Control-Allow-Methods") || "").to.include("GET");
+    });

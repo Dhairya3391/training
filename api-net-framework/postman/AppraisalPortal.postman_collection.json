@@ -1,0 +1,2191 @@
+{
+  "info": {
+    "_postman_id": "appraisal-portal-api-2026",
+    "name": "Appraisal Portal API",
+    "description": "Training demo collection for the ASP.NET Core (.NET 10) Web API. Covers JWT auth, role-based authorization, contributions CRUD, HTTP cache (ETag/304), server cache, the error contract, API versioning, CORS, debugging, OpenAPI and Scalar. See `postman/README.md` for the run order.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.environment.get(\"baseUrl\")) {",
+          "    pm.environment.set(\"baseUrl\", \"http://localhost:52341\");",
+          "}",
+          "if (!pm.environment.get(\"invalidToken\")) {",
+          "    pm.environment.set(\"invalidToken\", \"not-a-real-token\");",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:52341",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "srToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tlToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "plToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "etag",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "summaryEtag",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "contributionId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "userRole",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "invalidToken",
+      "value": "not-a-real-token",
+      "type": "string"
+    },
+    {
+      "key": "developer",
+      "value": "ajay",
+      "type": "string"
+    },
+    {
+      "key": "contributionType",
+      "value": "Development",
+      "type": "string"
+    },
+    {
+      "key": "effort",
+      "value": "2.5",
+      "type": "string"
+    },
+    {
+      "key": "workDate",
+      "value": "2026-11-03",
+      "type": "string"
+    },
+    {
+      "key": "evidenceLink",
+      "value": "https://example.com/evidence/dd-1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "description": "Login as each seeded role and capture the JWTs used by the role-gated requests.",
+      "item": [
+        {
+          "name": "01 Login - Junior (jr - pass123)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Signs in the seeded **Junior Developer** (`jr` / `pass123`).\n\nSaves `token` and `userRole` for every later request in the run.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"jr\",\n  \"password\": \"pass123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Body returns a JWT\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.token).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(json.role).to.eql(\"JuniorDeveloper\");",
+                  "    pm.expect(json.expiresInMinutes).to.be.above(0);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "if (json.token) { pm.environment.set(\"token\", json.token); }",
+                  "if (json.role) { pm.environment.set(\"userRole\", json.role); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 Login - Senior (sr - pass123)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Signs in the seeded **Senior Developer** (`sr`). Saves `srToken`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"sr\",\n  \"password\": \"pass123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Senior login returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Role is SeniorDeveloper\", function () {",
+                  "    pm.expect(pm.response.json().role).to.eql(\"SeniorDeveloper\");",
+                  "});",
+                  "var json = pm.response.json();",
+                  "if (json.token) { pm.environment.set(\"srToken\", json.token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 Login - Team Lead (tl - pass123)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Signs in the seeded **Team Lead** (`tl`). Saves `tlToken` for the delete-role checks.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"tl\",\n  \"password\": \"pass123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Team Lead login returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Role is TeamLead\", function () {",
+                  "    pm.expect(pm.response.json().role).to.eql(\"TeamLead\");",
+                  "});",
+                  "var json = pm.response.json();",
+                  "if (json.token) { pm.environment.set(\"tlToken\", json.token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 Login - Project Lead (pl - pass123)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Signs in the seeded **Project Lead** (`pl`). Saves `plToken`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"pl\",\n  \"password\": \"pass123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Project Lead login returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Role is ProjectLead\", function () {",
+                  "    pm.expect(pm.response.json().role).to.eql(\"ProjectLead\");",
+                  "});",
+                  "var json = pm.response.json();",
+                  "if (json.token) { pm.environment.set(\"plToken\", json.token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 Login - Wrong Password (expect 401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Authentication failure path: a bad password returns **401** and no token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"jr\",\n  \"password\": \"wrong\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Wrong password returns 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"No token is returned\", function () {",
+                  "    pm.expect(pm.response.json()).to.not.have.property(\"token\");",
+                  "});",
+                  "pm.test(\"Body is a ProblemDetails document\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "    pm.expect(pm.response.json().status).to.eql(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Security and Errors",
+      "description": "Anonymous vs authenticated calls, the standard error contract and the caching/debug demo endpoints.",
+      "item": [
+        {
+          "name": "06 Demo - Ping (anonymous, expect 200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demo/ping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demo",
+                "ping"
+              ]
+            },
+            "description": "Anonymous health-style endpoint. Confirms the API and the URL versioning pipeline are up."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ping returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Pong payload\", function () {",
+                  "    pm.expect(pm.response.json().message).to.eql(\"pong\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 Security - Contributions without token (expect 401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contributions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contributions"
+              ]
+            },
+            "description": "No `Authorization` header. The JwtBearer middleware rejects the call before the controller runs."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Anonymous request returns 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"401 advertises the Bearer challenge\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"WWW-Authenticate\")).to.include(\"Bearer\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 Security - Contributions with invalid token (expect 401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{invalidToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contributions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contributions"
+              ]
+            },
+            "description": "A syntactically valid header with an invalid signature. Proves the token is actually validated, not just present."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Tampered token returns 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"Challenge says invalid_token\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"WWW-Authenticate\")).to.include(\"invalid_token\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 Security - Contributions with token (expect 200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contributions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contributions"
+              ]
+            },
+            "description": "Authenticated list. Saves the response `ETag` in `etag` for the conditional-GET request, and checks the versioning header."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Authenticated list returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.have.header(\"Content-Type\");",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"api-supported-versions lists 1.0 and 2.0\", function () {",
+                  "    var versions = pm.response.headers.get(\"api-supported-versions\") || \"\";",
+                  "    pm.expect(versions).to.include(\"1.0\");",
+                  "    pm.expect(versions).to.include(\"2.0\");",
+                  "});",
+                  "var etag = pm.response.headers.get(\"ETag\");",
+                  "if (etag) { pm.environment.set(\"etag\", etag); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 Error - Not Found (expect 404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demo/error/not-found",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demo",
+                "error",
+                "not-found"
+              ]
+            },
+            "description": "Throws `NotFoundException`. The `IExceptionHandler` maps it to the standard `{ error, message, traceId }` body."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Thrown not-found returns 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"Error body has error=not_found\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.error).to.eql(\"not_found\");",
+                  "    pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(body.traceId).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 Error - Validation (expect 400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demo/error/validation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demo",
+                "error",
+                "validation"
+              ]
+            },
+            "description": "Throws `ValidationException`. Same error shape, mapped to **400**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Thrown validation error returns 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Error body has error=validation_failed\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.error).to.eql(\"validation_failed\");",
+                  "    pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(body.traceId).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 Error - Server (expect 500)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demo/error/server",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demo",
+                "error",
+                "server"
+              ]
+            },
+            "description": "Throws an unhandled `InvalidOperationException`. No stack trace leaks; the client gets a generic 500 body."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Unhandled exception returns 500\", function () {",
+                  "    pm.response.to.have.status(500);",
+                  "});",
+                  "pm.test(\"Error body has error=server_error\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.error).to.eql(\"server_error\");",
+                  "    pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(body.traceId).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"No stack trace leaks\", function () {",
+                  "    pm.expect(pm.response.text()).to.not.include(\"InvalidOperationException\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13 Error - Unknown Route (expect 404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/does-not-exist",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "does-not-exist"
+              ]
+            },
+            "description": "No endpoint matches. This is the framework-level 404 (empty body), not the demo's error contract."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Unknown route returns 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14 Demo - Created (expect 201)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demo/created",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demo",
+                "created"
+              ]
+            },
+            "description": "201 Created with a `Location` header. Demonstrates that POST-style semantics can be asserted in the collection."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Created returns 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Location header points at the new resource\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/api/v1/demo/created/42\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15 Demo - Deleted (expect 204)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demo/deleted",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demo",
+                "deleted"
+              ]
+            },
+            "description": "204 No Content. Reusable pattern for every DELETE endpoint."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Deleted returns 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "pm.test(\"204 has no body\", function () {",
+                  "    pm.expect(pm.response.text()).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16 Debug Playground (expect 200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demo/debug",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demo",
+                "debug"
+              ]
+            },
+            "description": "Debugging playground. Returns the build mode, the `Debug.WriteLine` steps and a `Contribution` object marked with `[DebuggerDisplay]`. Set breakpoints in `DebugPlayground.Snapshot` while this runs."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Debug endpoint returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Build mode is reported\", function () {",
+                  "    pm.expect([\"DEBUG\", \"RELEASE\"]).to.include(pm.response.json().build);",
+                  "});",
+                  "pm.test(\"Three debug steps are returned\", function () {",
+                  "    pm.expect(pm.response.json().steps).to.have.lengthOf(3);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "17 Server Cache - First call (MISS or HIT)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demo/cache",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demo",
+                "cache"
+              ]
+            },
+            "description": "Cache-aside demo on the fixed key `demo:cache:key` with a 30 s TTL. The first call in a cold run is **MISS**; a repeat inside 30 s is **HIT**. The response is the same either way, so this test accepts both."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Cache demo returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"X-Cache is MISS or HIT\", function () {",
+                  "    pm.expect([\"MISS\", \"HIT\"]).to.include(pm.response.headers.get(\"X-Cache\"));",
+                  "});",
+                  "pm.test(\"Cache store is memory\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"X-Cache-Store\")).to.eql(\"memory\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "18 Server Cache - Repeat call (expect HIT)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demo/cache",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demo",
+                "cache"
+              ]
+            },
+            "description": "Run immediately after request 17. The 30 s TTL has not expired, so the cached value is served."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Second call returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Second call is a cache HIT\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"HIT\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Caching CORS and Versioning",
+      "description": "ETag/304, the cache-aside summary endpoint, CORS preflight/actual calls and the V2/unsupported-version checks.",
+      "item": [
+        {
+          "name": "19 HTTP Cache - List with ETag (expect 200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contributions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contributions"
+              ]
+            },
+            "description": "`[HttpCache]` adds `Cache-Control` and a deterministic `ETag`. The ETag is saved for request 20."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"List returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"ETag is present\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"ETag\")).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"Cache-Control allows 30 s\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"max-age=30\");",
+                  "});",
+                  "var etag = pm.response.headers.get(\"ETag\");",
+                  "if (etag) { pm.environment.set(\"etag\", etag); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20 HTTP Cache - Conditional GET (expect 304)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "If-None-Match",
+                "value": "{{etag}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contributions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contributions"
+              ]
+            },
+            "description": "Replays the saved ETag in `If-None-Match`. A match returns **304 Not Modified** with no body."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Matching If-None-Match returns 304\", function () {",
+                  "    pm.response.to.have.status(304);",
+                  "});",
+                  "pm.test(\"304 has no body\", function () {",
+                  "    pm.expect(pm.response.text()).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21 Server Cache - Summary first call (MISS or HIT)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contributions/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contributions",
+                "summary"
+              ]
+            },
+            "description": "Cache-aside over the contributions collection (15 s TTL). First call is normally **MISS**; a warm run may already be **HIT**. The next request asserts that a second call is definitely a HIT."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Summary returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"X-Cache is MISS or HIT\", function () {",
+                  "    pm.expect([\"MISS\", \"HIT\"]).to.include(pm.response.headers.get(\"X-Cache\"));",
+                  "});",
+                  "pm.test(\"X-Cache-Store is memory\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"X-Cache-Store\")).to.eql(\"memory\");",
+                  "});",
+                  "var etag = pm.response.headers.get(\"ETag\");",
+                  "if (etag) { pm.environment.set(\"summaryEtag\", etag); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "22 Server Cache - Summary repeat call (expect HIT)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contributions/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contributions",
+                "summary"
+              ]
+            },
+            "description": "Immediate repeat of request 21. The value is served from `IMemoryCache`, so `X-Cache: HIT`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Second summary call returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Second summary call is a cache HIT\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"HIT\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "23 CORS Preflight - Allowed Origin (expect 204)",
+          "request": {
+            "method": "OPTIONS",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000"
+              },
+              {
+                "key": "Access-Control-Request-Method",
+                "value": "GET"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contributions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contributions"
+              ]
+            },
+            "description": "Browser preflight for the allowed frontend origin. ASP.NET Core answers **204** with the CORS headers."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Allowed preflight returns 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "pm.test(\"Allow-Origin echoes localhost:3000\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Access-Control-Allow-Origin\")).to.eql(\"http://localhost:3000\");",
+                  "});",
+                  "pm.test(\"Allow-Methods includes GET\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Access-Control-Allow-Methods\") || \"\").to.include(\"GET\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "24 CORS Actual GET - Allowed Origin (expect 200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demo/cors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demo",
+                "cors"
+              ]
+            },
+            "description": "Actual (non-preflight) call through the named `DemoCors` policy. The browser would accept this response."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CORS GET returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Allow-Origin is present\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Access-Control-Allow-Origin\")).to.eql(\"http://localhost:3000\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "25 CORS Preflight - Disallowed Origin (expect 204, no allow)",
+          "request": {
+            "method": "OPTIONS",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://evil.example"
+              },
+              {
+                "key": "Access-Control-Request-Method",
+                "value": "GET"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contributions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contributions"
+              ]
+            },
+            "description": "An origin outside the allow-list gets the middleware's empty 204 but **no** `Access-Control-Allow-Origin`, so the browser blocks it."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Disallowed preflight returns 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "pm.test(\"No Allow-Origin header\", function () {",
+                  "    pm.expect(pm.response.headers.has(\"Access-Control-Allow-Origin\")).to.be.false;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "26 Versioning - V2 Envelope (expect 200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/contributions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "contributions"
+              ]
+            },
+            "description": "Same resource, breaking response shape: V2 returns a page envelope instead of a bare array."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V2 returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"V2 body is a page envelope\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.version).to.eql(\"v2\");",
+                  "    pm.expect(json.data).to.be.an(\"array\");",
+                  "    pm.expect(json).to.have.property(\"page\");",
+                  "    pm.expect(json).to.have.property(\"pageSize\");",
+                  "    pm.expect(json).to.have.property(\"total\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "27 Versioning - V2 Pagination (expect 200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/contributions?page=1&pageSize=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "contributions"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Exercises the query parameters that only exist on V2."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Paginated V2 returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"pageSize is respected\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.pageSize).to.eql(1);",
+                  "    pm.expect(json.data.length).to.be.at.most(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "28 Versioning - Unsupported V3 (expect 404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v3/contributions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v3",
+                "contributions"
+              ]
+            },
+            "description": "No controller declares `[ApiVersion(\"3.0\")]`, so the URL segment reader finds no route. This is a 404, not a server error."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Unsupported version returns 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Contributions",
+      "description": "CRUD with role-based authorization and model validation.",
+      "item": [
+        {
+          "name": "29 Contributions - List (expect 200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contributions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contributions"
+              ]
+            },
+            "description": "Plain V1 list. V1 returns a bare JSON array."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V1 list returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"V1 body is an array\", function () {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "30 Contributions - Filter by developer and quarter (expect 200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contributions?developer=ajay&quarter=Q2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contributions"
+              ],
+              "query": [
+                {
+                  "key": "developer",
+                  "value": "ajay"
+                },
+                {
+                  "key": "quarter",
+                  "value": "Q2"
+                }
+              ]
+            },
+            "description": "Optional query filters on the V1 list."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Filtered list returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Every row matches the filters\", function () {",
+                  "    pm.response.json().forEach(function (row) {",
+                  "        pm.expect(row.developer).to.eql(\"ajay\");",
+                  "        pm.expect(row.quarter).to.eql(\"Q2\");",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "31 Contributions - Get by id (expect 200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contributions/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contributions",
+                "1"
+              ]
+            },
+            "description": "Read one contribution by id."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Get by id returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Returned id is 1\", function () {",
+                  "    pm.expect(pm.response.json().id).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "32 Contributions - Get unknown id (expect 404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contributions/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contributions",
+                "9999"
+              ]
+            },
+            "description": "Controller throws `NotFoundException`; the global handler maps it to the standard 404 body."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Unknown id returns 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"Error body has error=not_found\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.error).to.eql(\"not_found\");",
+                  "    pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(body.traceId).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "33 Contributions - Create (expect 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contributions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contributions"
+              ]
+            },
+            "description": "Junior/Senior/TeamLead/ProjectLead/Architect may create. Saves `contributionId` for the update and delete checks.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"developer\": \"ajay\",\n  \"type\": \"Testing\",\n  \"effort\": 3.5,\n  \"workDate\": \"2026-11-20\",\n  \"evidenceLink\": \"https://example.com/evidence/3\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Create returns 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Created body has an id\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.id).to.be.a(\"number\");",
+                  "    pm.expect(json.quarter).to.eql(\"Q4\");",
+                  "});",
+                  "var json = pm.response.json();",
+                  "if (json.id) { pm.environment.set(\"contributionId\", json.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "34 Contributions - Create validation error (expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contributions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contributions"
+              ]
+            },
+            "description": "`[Range(0.5, 24)]` on `Effort` fails. `[ApiController]` short-circuits with the demo's validation body.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"developer\": \"ajay\",\n  \"type\": \"Development\",\n  \"effort\": 100,\n  \"workDate\": \"2026-11-20\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Invalid effort returns 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Error body has error=validation_failed\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.error).to.eql(\"validation_failed\");",
+                  "    pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(body.traceId).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "35 Contributions - Update as Senior (expect 200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{srToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contributions/{{contributionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contributions",
+                "{{contributionId}}"
+              ]
+            },
+            "description": "SeniorDeveloper is in the update role list. Uses `srToken` from request 02.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"developer\": \"ajay\",\n  \"type\": \"Testing\",\n  \"effort\": 4.0,\n  \"workDate\": \"2026-11-20\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Senior update returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Effort was updated\", function () {",
+                  "    pm.expect(pm.response.json().effort).to.eql(4.0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "36 Contributions - Update as Junior (expect 403)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contributions/{{contributionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contributions",
+                "{{contributionId}}"
+              ]
+            },
+            "description": "JuniorDeveloper is authenticated but not in the update role list, so authorization returns **403**.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"developer\": \"ajay\",\n  \"type\": \"Testing\",\n  \"effort\": 4.0,\n  \"workDate\": \"2026-11-20\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Junior update returns 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "37 Contributions - Delete as Junior (expect 403)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contributions/{{contributionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contributions",
+                "{{contributionId}}"
+              ]
+            },
+            "description": "JuniorDeveloper is not allowed to delete. **403**, and the row still exists."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Junior delete returns 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "38 Contributions - Delete as Team Lead (expect 204)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tlToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contributions/{{contributionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contributions",
+                "{{contributionId}}"
+              ]
+            },
+            "description": "TeamLead is in the delete role list. **204 No Content**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Team Lead delete returns 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "39 Contributions - Delete as Project Lead (expect 204)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{plToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contributions/{{contributionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contributions",
+                "{{contributionId}}"
+              ]
+            },
+            "description": "ProjectLead is also allowed. Deleting an already-deleted id still returns 204, which verifies the role gate."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Project Lead delete returns 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reviews",
+      "description": "Review submission and validation used by the appraisal workflow.",
+      "item": [
+        {
+          "name": "40 Reviews - List (expect 200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reviews"
+              ]
+            },
+            "description": "Authenticated review list backed by the MySQL `portal_reviews` table. `data` is an array of persisted reviews and `total` is the row count."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Review list returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Review list has a data array\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.data).to.be.an(\"array\");",
+                  "});",
+                  "pm.test(\"Total matches the returned rows\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.total).to.eql(json.data.length);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "41 Reviews - Create (expect 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reviews"
+              ]
+            },
+            "description": "Authenticated role may submit a review. The row is inserted into MySQL and returned with its new id.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fromUser\": \"jr\",\n  \"toUser\": \"sr\",\n  \"direction\": \"Peer\",\n  \"rating\": 4,\n  \"comment\": \"Solid code reviews this quarter.\",\n  \"period\": \"2026-11-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Review create returns 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "42 Reviews - Create invalid rating (expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reviews"
+              ]
+            },
+            "description": "`[Range(1, 5)]` on `Rating` fails, so model validation returns 400 before the action runs.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fromUser\": \"jr\",\n  \"toUser\": \"sr\",\n  \"direction\": \"Peer\",\n  \"rating\": 9,\n  \"period\": \"2026-11-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Invalid rating returns 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Error body has error=validation_failed\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.error).to.eql(\"validation_failed\");",
+                  "    pm.expect(body.message).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(body.traceId).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Docs",
+      "description": "Live OpenAPI documents and the Scalar reference UI.",
+      "item": [
+        {
+          "name": "43 Docs - OpenAPI v1 (expect 200 JSON)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/openapi/v1.json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "openapi",
+                "v1.json"
+              ]
+            },
+            "description": "Built-in .NET 10 OpenAPI document for API version 1.0, generated by `Microsoft.AspNetCore.OpenApi` + `Asp.Versioning.OpenApi`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"OpenAPI v1 returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Document is OpenAPI 3.1\", function () {",
+                  "    pm.expect(pm.response.json().openapi).to.match(/^3\\.1/);",
+                  "});",
+                  "pm.test(\"Document version is 1.0\", function () {",
+                  "    pm.expect(pm.response.json().info.version).to.eql(\"1.0\");",
+                  "});",
+                  "pm.test(\"Bearer scheme is documented\", function () {",
+                  "    pm.expect(pm.response.json().components.securitySchemes.Bearer.scheme).to.eql(\"bearer\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "44 Docs - OpenAPI v2 (expect 200 JSON)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/openapi/v2.json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "openapi",
+                "v2.json"
+              ]
+            },
+            "description": "Per-version document produced by `.WithDocumentPerVersion()`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"OpenAPI v2 returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Document version is 2.0\", function () {",
+                  "    pm.expect(pm.response.json().info.version).to.eql(\"2.0\");",
+                  "});",
+                  "pm.test(\"Only V2 paths are present\", function () {",
+                  "    pm.expect(Object.keys(pm.response.json().paths)).to.not.include(\"/api/v1/contributions\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "45 Docs - Scalar UI (expect 200 HTML)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/scalar/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "scalar"
+              ]
+            },
+            "description": "Scalar interactive reference. `/scalar` redirects here with a 302, so the collection calls the canonical URL directly."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Scalar UI returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Scalar serves HTML\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/html\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Data Driven",
+      "description": "One request parameterised by data-row variables; run it with -d postman/data/contributions.csv.",
+      "item": [
+        {
+          "name": "46 Data Driven - Create Contribution (expect 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contributions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contributions"
+              ]
+            },
+            "description": "Data-driven request. Run it with `-d postman/data/contributions.csv` (or the JSON copy) to send one row per iteration. The same variable names are overridden by each data row.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"developer\": \"{{developer}}\",\n  \"type\": \"{{contributionType}}\",\n  \"effort\": \"{{effort}}\",\n  \"workDate\": \"{{workDate}}\",\n  \"evidenceLink\": \"{{evidenceLink}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Data-driven create returns 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Developer echoed from the data row\", function () {",
+                  "    var expected = pm.iterationData.get(\"developer\") || pm.variables.get(\"developer\");",
+                  "    pm.expect(pm.response.json().developer).to.eql(expected);",
+                  "});",
+                  "pm.test(\"Quarter is derived from workDate\", function () {",
+                  "    pm.expect(pm.response.json().quarter).to.match(/^Q[1-4]$/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+$kind: collection
+name: Docs
+description: Live OpenAPI documents and the Scalar reference UI.
+order: 6000

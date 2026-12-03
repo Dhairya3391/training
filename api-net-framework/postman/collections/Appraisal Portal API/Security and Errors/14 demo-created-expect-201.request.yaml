@@ -1,0 +1,19 @@
+$kind: http-request
+name: 14 Demo - Created (expect 201)
+method: GET
+url: '{{baseUrl}}/api/v1/demo/created'
+order: 1800
+description: 201 Created with a `Location` header. Demonstrates that POST-style semantics can be asserted in the collection.
+headers:
+- key: Authorization
+  value: Bearer {{token}}
+scripts:
+- type: afterResponse
+  language: text/javascript
+  code: |-
+    pm.test("Created returns 201", function () {
+        pm.response.to.have.status(201);
+    });
+    pm.test("Location header points at the new resource", function () {
+        pm.expect(pm.response.headers.get("Location")).to.include("/api/v1/demo/created/42");
+    });

@@ -1,0 +1,4 @@
+$kind: collection
+name: Data Driven
+description: One request parameterised by data-row variables; run it with -d postman/data/contributions.csv.
+order: 7000

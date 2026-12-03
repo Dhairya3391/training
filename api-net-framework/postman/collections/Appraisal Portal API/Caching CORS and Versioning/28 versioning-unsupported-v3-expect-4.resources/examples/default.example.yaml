@@ -1,0 +1,15 @@
+$kind: http-example
+name: 404 response
+request:
+  url: '{{baseUrl}}/api/v3/contributions'
+  method: GET
+  headers:
+  - key: Authorization
+    value: Bearer {{token}}
+response:
+  statusCode: 404
+  statusText: Not Found
+  headers: []
+  body:
+    type: text
+    content: ''

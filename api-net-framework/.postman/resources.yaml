@@ -1,0 +1,8 @@
+workspace:
+  id: c2cf8bd2-3a18-4076-890a-0182b666772a
+localResources:
+  specs:
+    - ../postman/specs/appraisal-portal-v1.openapi.json
+resourceNameMappings:
+  specs:
+    - ../postman/specs/appraisal-portal-v1.openapi.json: appraisal-portal-v1.openapi.json

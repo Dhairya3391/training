@@ -1,0 +1,32 @@
+$kind: http-example
+name: 200 response
+request:
+  url: '{{baseUrl}}/api/v1/demo/debug'
+  method: GET
+  headers: []
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+  - key: Content-Type
+    value: application/json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "build": "DEBUG",
+        "steps": [
+          "Processing contribution 0",
+          "Processing contribution 1",
+          "Processing contribution 2"
+        ],
+        "contribution": {
+          "id": 1,
+          "developer": "ajay",
+          "type": "Development",
+          "effort": 2.5,
+          "workDate": "2026-05-12T00:00:00",
+          "quarter": "Q2",
+          "evidenceLink": "https://example.com/evidence/1"
+        }
+      }

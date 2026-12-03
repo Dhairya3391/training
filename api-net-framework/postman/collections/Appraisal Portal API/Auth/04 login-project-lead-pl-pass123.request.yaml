@@ -1,0 +1,28 @@
+$kind: http-request
+name: 04 Login - Project Lead (pl - pass123)
+method: POST
+url: '{{baseUrl}}/api/v1/auth/login'
+order: 1300
+description: Signs in the seeded **Project Lead** (`pl`). Saves `plToken`.
+headers:
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "username": "pl",
+      "password": "pass123"
+    }
+scripts:
+- type: afterResponse
+  language: text/javascript
+  code: |-
+    pm.test("Project Lead login returns 200", function () {
+        pm.response.to.have.status(200);
+    });
+    pm.test("Role is ProjectLead", function () {
+        pm.expect(pm.response.json().role).to.eql("ProjectLead");
+    });
+    var json = pm.response.json();
+    if (json.token) { pm.environment.set("plToken", json.token); }

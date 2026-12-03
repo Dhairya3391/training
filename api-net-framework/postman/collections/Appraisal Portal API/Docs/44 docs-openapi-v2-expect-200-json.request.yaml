@@ -1,0 +1,19 @@
+$kind: http-request
+name: 44 Docs - OpenAPI v2 (expect 200 JSON)
+method: GET
+url: '{{baseUrl}}/openapi/v2.json'
+order: 1100
+description: Per-version document produced by `.WithDocumentPerVersion()`.
+scripts:
+- type: afterResponse
+  language: text/javascript
+  code: |-
+    pm.test("OpenAPI v2 returns 200", function () {
+        pm.response.to.have.status(200);
+    });
+    pm.test("Document version is 2.0", function () {
+        pm.expect(pm.response.json().info.version).to.eql("2.0");
+    });
+    pm.test("Only V2 paths are present", function () {
+        pm.expect(Object.keys(pm.response.json().paths)).to.not.include("/api/v1/contributions");
+    });

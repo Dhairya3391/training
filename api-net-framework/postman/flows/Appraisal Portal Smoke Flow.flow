@@ -1,0 +1,392 @@
+{
+  "version": 1,
+  "name": "Appraisal Portal Smoke Flow",
+  "description": "Visual smoke flow for the Appraisal Portal API (.NET 10). Signs in as Junior, Senior and Team Lead, creates a contribution, updates it as Senior, proves a Junior delete is denied (403), then deletes as Team Lead. Open in Postman Flows (Local View) and press Run.",
+  "flow": {
+    "description": "Start -> Login Junior (01) -> Login Senior (02) -> Login Team Lead (03) -> Create (33) -> Update as Senior (35) -> Delete as Junior, expected 403 (37) -> Delete as Team Lead (38) -> Viewer. Requests share the Local environment, so each login writes its token and Create writes contributionId for the later calls. Block 37 leaves through its fail port because the API answers 403; every other block leaves through success.",
+    "nodes": {
+      "start001": {
+        "type": "ev/endpoint@3",
+        "pos": {
+          "x": 0,
+          "y": 240
+        },
+        "config": {
+          "inputs": [],
+          "data": "",
+          "language": "json",
+          "allowAnyType": false
+        },
+        "ui": {
+          "data": {
+            "triggerType": "ev/endpoint@3"
+          },
+          "namedInputsExpanded": true
+        }
+      },
+      "authJR01": {
+        "type": "task/http-request@2",
+        "pos": {
+          "x": 320,
+          "y": 0
+        },
+        "config": {
+          "element": {
+            "path": "postman/collections/Appraisal Portal API/Auth/01 login-junior-jr-pass123.request.yaml",
+            "name": "01 Login - Junior (jr - pass123)",
+            "method": "POST"
+          },
+          "environment": "postman/environments/Appraisal Portal - Local.environment.yaml",
+          "parseBody": "auto",
+          "requestVariables": [
+            {
+              "id": "WwXyNdpV",
+              "type": null,
+              "kind": null,
+              "value": null,
+              "key": "baseUrl"
+            }
+          ],
+          "scriptsModifyEnvVars": true,
+          "ignoreTestResults": true,
+          "requestVariables__expanded": true
+        },
+        "ui": {
+          "data": {},
+          "namedInputsExpanded": true
+        }
+      },
+      "authSR02": {
+        "type": "task/http-request@2",
+        "pos": {
+          "x": 320,
+          "y": 240
+        },
+        "config": {
+          "element": {
+            "path": "postman/collections/Appraisal Portal API/Auth/02 login-senior-sr-pass123.request.yaml",
+            "name": "02 Login - Senior (sr - pass123)",
+            "method": "POST"
+          },
+          "environment": "postman/environments/Appraisal Portal - Local.environment.yaml",
+          "parseBody": "auto",
+          "requestVariables": [
+            {
+              "id": "DHwvra_F",
+              "type": null,
+              "kind": null,
+              "value": null,
+              "key": "baseUrl"
+            }
+          ],
+          "scriptsModifyEnvVars": true,
+          "ignoreTestResults": true,
+          "requestVariables__expanded": true
+        },
+        "ui": {
+          "data": {},
+          "namedInputsExpanded": true
+        }
+      },
+      "authTL03": {
+        "type": "task/http-request@2",
+        "pos": {
+          "x": 320,
+          "y": 480
+        },
+        "config": {
+          "element": {
+            "path": "postman/collections/Appraisal Portal API/Auth/03 login-team-lead-tl-pass123.request.yaml",
+            "name": "03 Login - Team Lead (tl - pass123)",
+            "method": "POST"
+          },
+          "environment": "postman/environments/Appraisal Portal - Local.environment.yaml",
+          "parseBody": "auto",
+          "requestVariables": [
+            {
+              "id": "_rSkFsmO",
+              "type": null,
+              "kind": null,
+              "value": null,
+              "key": "baseUrl"
+            }
+          ],
+          "scriptsModifyEnvVars": true,
+          "ignoreTestResults": true,
+          "requestVariables__expanded": true
+        },
+        "ui": {
+          "data": {},
+          "namedInputsExpanded": true
+        }
+      },
+      "create33": {
+        "type": "task/http-request@2",
+        "pos": {
+          "x": 640,
+          "y": 240
+        },
+        "config": {
+          "element": {
+            "path": "postman/collections/Appraisal Portal API/Contributions/33 contributions-create-expect-201.request.yaml",
+            "name": "33 Contributions - Create (expect 201)",
+            "method": "POST"
+          },
+          "environment": "postman/environments/Appraisal Portal - Local.environment.yaml",
+          "parseBody": "auto",
+          "requestVariables": [
+            {
+              "id": "k1e4FiUm",
+              "type": null,
+              "kind": null,
+              "value": null,
+              "key": "baseUrl"
+            },
+            {
+              "id": "XqImJ3sP",
+              "type": null,
+              "kind": null,
+              "value": null,
+              "key": "token"
+            }
+          ],
+          "scriptsModifyEnvVars": true,
+          "ignoreTestResults": true,
+          "requestVariables__expanded": true
+        },
+        "ui": {
+          "data": {},
+          "namedInputsExpanded": true
+        }
+      },
+      "update35": {
+        "type": "task/http-request@2",
+        "pos": {
+          "x": 960,
+          "y": 240
+        },
+        "config": {
+          "element": {
+            "path": "postman/collections/Appraisal Portal API/Contributions/35 contributions-update-as-senior-exp.request.yaml",
+            "name": "35 Contributions - Update as Senior (expect 200)",
+            "method": "PUT"
+          },
+          "environment": "postman/environments/Appraisal Portal - Local.environment.yaml",
+          "parseBody": "auto",
+          "requestVariables": [
+            {
+              "id": "QuAq0WnH",
+              "type": null,
+              "kind": null,
+              "value": null,
+              "key": "baseUrl"
+            },
+            {
+              "id": "pLXWGia7",
+              "type": null,
+              "kind": null,
+              "value": null,
+              "key": "contributionId"
+            },
+            {
+              "id": "-K8pfz2o",
+              "type": null,
+              "kind": null,
+              "value": null,
+              "key": "srToken"
+            }
+          ],
+          "scriptsModifyEnvVars": true,
+          "ignoreTestResults": true,
+          "requestVariables__expanded": true
+        },
+        "ui": {
+          "data": {},
+          "namedInputsExpanded": true
+        }
+      },
+      "deny37": {
+        "type": "task/http-request@2",
+        "pos": {
+          "x": 1280,
+          "y": 240
+        },
+        "config": {
+          "element": {
+            "path": "postman/collections/Appraisal Portal API/Contributions/37 contributions-delete-as-junior-exp.request.yaml",
+            "name": "37 Contributions - Delete as Junior (expect 403)",
+            "method": "DELETE"
+          },
+          "environment": "postman/environments/Appraisal Portal - Local.environment.yaml",
+          "parseBody": "auto",
+          "requestVariables": [
+            {
+              "id": "5m7P97qT",
+              "type": null,
+              "kind": null,
+              "value": null,
+              "key": "baseUrl"
+            },
+            {
+              "id": "WOQVrIUG",
+              "type": null,
+              "kind": null,
+              "value": null,
+              "key": "contributionId"
+            },
+            {
+              "id": "MUHO5Xwl",
+              "type": null,
+              "kind": null,
+              "value": null,
+              "key": "token"
+            }
+          ],
+          "scriptsModifyEnvVars": true,
+          "ignoreTestResults": true,
+          "requestVariables__expanded": true
+        },
+        "ui": {
+          "data": {},
+          "namedInputsExpanded": true
+        }
+      },
+      "delete38": {
+        "type": "task/http-request@2",
+        "pos": {
+          "x": 1600,
+          "y": 240
+        },
+        "config": {
+          "element": {
+            "path": "postman/collections/Appraisal Portal API/Contributions/38 contributions-delete-as-team-lead.request.yaml",
+            "name": "38 Contributions - Delete as Team Lead (expect 204)",
+            "method": "DELETE"
+          },
+          "environment": "postman/environments/Appraisal Portal - Local.environment.yaml",
+          "parseBody": "auto",
+          "requestVariables": [
+            {
+              "id": "RwCk4aPQ",
+              "type": null,
+              "kind": null,
+              "value": null,
+              "key": "baseUrl"
+            },
+            {
+              "id": "6ErtfuZ8",
+              "type": null,
+              "kind": null,
+              "value": null,
+              "key": "contributionId"
+            },
+            {
+              "id": "WC3l5GGR",
+              "type": null,
+              "kind": null,
+              "value": null,
+              "key": "tlToken"
+            }
+          ],
+          "scriptsModifyEnvVars": true,
+          "ignoreTestResults": true,
+          "requestVariables__expanded": true
+        },
+        "ui": {
+          "data": {},
+          "namedInputsExpanded": true
+        }
+      },
+      "viewer01": {
+        "type": "output/viewer@1",
+        "pos": {
+          "x": 1920,
+          "y": 240
+        },
+        "size": {
+          "width": 328,
+          "height": 232
+        },
+        "config": {},
+        "ui": {
+          "data": {
+            "displayType": "auto"
+          }
+        }
+      }
+    },
+    "connections": {
+      "cstart01": {
+        "source": "start001",
+        "sourcePort": "data",
+        "target": "authJR01",
+        "targetPort": "AI"
+      },
+      "cauth0102": {
+        "source": "authJR01",
+        "sourcePort": "success",
+        "target": "authSR02",
+        "targetPort": "AI"
+      },
+      "cauth0203": {
+        "source": "authSR02",
+        "sourcePort": "success",
+        "target": "authTL03",
+        "targetPort": "AI"
+      },
+      "cauth0333": {
+        "source": "authTL03",
+        "sourcePort": "success",
+        "target": "create33",
+        "targetPort": "AI"
+      },
+      "ccreate35": {
+        "source": "create33",
+        "sourcePort": "success",
+        "target": "update35",
+        "targetPort": "AI"
+      },
+      "cupdate37": {
+        "source": "update35",
+        "sourcePort": "success",
+        "target": "deny37",
+        "targetPort": "AI"
+      },
+      "cdeny38": {
+        "source": "deny37",
+        "sourcePort": "fail",
+        "target": "delete38",
+        "targetPort": "AI"
+      },
+      "cdeleteView": {
+        "source": "delete38",
+        "sourcePort": "success",
+        "target": "viewer01",
+        "targetPort": "data"
+      }
+    },
+    "annotations": {},
+    "groups": {},
+    "webhook": {
+      "payloadContent": "body-only",
+      "responseType": "default"
+    },
+    "forms": {},
+    "modules": {},
+    "io": {},
+    "ports": {},
+    "meta": {},
+    "scenes": {},
+    "scenarios": {},
+    "config": {
+      "definitions": {},
+      "constants": {}
+    }
+  },
+  "lockbox": {},
+  "info": {
+    "_postman_id": "a30cf96c-889c-4b9f-873d-d2c22da4778b"
+  },
+  "_postman_exported_at": "2026-11-15T09:28:46.604Z",
+  "_postman_exported_using": "Postman/Local Mode"
+}

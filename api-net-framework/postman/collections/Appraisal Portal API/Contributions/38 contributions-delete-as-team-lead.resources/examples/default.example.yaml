@@ -1,0 +1,15 @@
+$kind: http-example
+name: 204 response
+request:
+  url: '{{baseUrl}}/api/v1/contributions/{{contributionId}}'
+  method: DELETE
+  headers:
+  - key: Authorization
+    value: Bearer {{tlToken}}
+response:
+  statusCode: 204
+  statusText: No Content
+  headers: []
+  body:
+    type: text
+    content: ''

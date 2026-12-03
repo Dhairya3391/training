@@ -1,0 +1,19 @@
+$kind: http-example
+name: 200 response
+request:
+  url: '{{baseUrl}}/api/v1/demo/cache'
+  method: GET
+  headers: []
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+  - key: Content-Type
+    value: application/json; charset=utf-8
+  - key: X-Cache
+    value: MISS
+  - key: X-Cache-Store
+    value: memory
+  body:
+    type: text
+    content: hello-from-factory

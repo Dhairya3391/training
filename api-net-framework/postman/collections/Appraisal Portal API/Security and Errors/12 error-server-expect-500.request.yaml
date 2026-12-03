@@ -1,0 +1,22 @@
+$kind: http-request
+name: 12 Error - Server (expect 500)
+method: GET
+url: '{{baseUrl}}/api/v1/demo/error/server'
+order: 1600
+description: Throws an unhandled `InvalidOperationException`. No stack trace leaks; the client gets a generic 500 body.
+scripts:
+- type: afterResponse
+  language: text/javascript
+  code: |-
+    pm.test("Unhandled exception returns 500", function () {
+        pm.response.to.have.status(500);
+    });
+    pm.test("Error body has error=server_error", function () {
+        var body = pm.response.json();
+        pm.expect(body.error).to.eql("server_error");
+        pm.expect(body.message).to.be.a("string").and.not.empty;
+        pm.expect(body.traceId).to.be.a("string").and.not.empty;
+    });
+    pm.test("No stack trace leaks", function () {
+        pm.expect(pm.response.text()).to.not.include("InvalidOperationException");
+    });

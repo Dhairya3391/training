@@ -1,0 +1,24 @@
+$kind: http-request
+name: 40 Reviews - List (expect 200)
+method: GET
+url: '{{baseUrl}}/api/v1/reviews'
+order: 1000
+description: Authenticated review list backed by the MySQL `portal_reviews` table. `data` is an array of persisted reviews and `total` is the row count.
+headers:
+- key: Authorization
+  value: Bearer {{token}}
+scripts:
+- type: afterResponse
+  language: text/javascript
+  code: |-
+    pm.test("Review list returns 200", function () {
+        pm.response.to.have.status(200);
+    });
+    pm.test("Review list has a data array", function () {
+        var json = pm.response.json();
+        pm.expect(json.data).to.be.an("array");
+    });
+    pm.test("Total matches the returned rows", function () {
+        var json = pm.response.json();
+        pm.expect(json.total).to.eql(json.data.length);
+    });

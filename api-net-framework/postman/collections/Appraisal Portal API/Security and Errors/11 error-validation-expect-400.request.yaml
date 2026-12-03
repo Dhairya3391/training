@@ -1,0 +1,19 @@
+$kind: http-request
+name: 11 Error - Validation (expect 400)
+method: GET
+url: '{{baseUrl}}/api/v1/demo/error/validation'
+order: 1500
+description: Throws `ValidationException`. Same error shape, mapped to **400**.
+scripts:
+- type: afterResponse
+  language: text/javascript
+  code: |-
+    pm.test("Thrown validation error returns 400", function () {
+        pm.response.to.have.status(400);
+    });
+    pm.test("Error body has error=validation_failed", function () {
+        var body = pm.response.json();
+        pm.expect(body.error).to.eql("validation_failed");
+        pm.expect(body.message).to.be.a("string").and.not.empty;
+        pm.expect(body.traceId).to.be.a("string").and.not.empty;
+    });

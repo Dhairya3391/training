@@ -1,0 +1,27 @@
+$kind: http-request
+name: 36 Contributions - Update as Junior (expect 403)
+method: PUT
+url: '{{baseUrl}}/api/v1/contributions/{{contributionId}}'
+order: 1700
+description: JuniorDeveloper is authenticated but not in the update role list, so authorization returns **403**.
+headers:
+- key: Content-Type
+  value: application/json
+- key: Authorization
+  value: Bearer {{token}}
+body:
+  type: json
+  content: |-
+    {
+      "developer": "ajay",
+      "type": "Testing",
+      "effort": 4.0,
+      "workDate": "2026-11-20"
+    }
+scripts:
+- type: afterResponse
+  language: text/javascript
+  code: |-
+    pm.test("Junior update returns 403", function () {
+        pm.response.to.have.status(403);
+    });

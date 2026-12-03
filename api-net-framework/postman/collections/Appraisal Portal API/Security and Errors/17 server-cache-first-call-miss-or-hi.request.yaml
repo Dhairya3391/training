@@ -1,0 +1,19 @@
+$kind: http-request
+name: 17 Server Cache - First call (MISS or HIT)
+method: GET
+url: '{{baseUrl}}/api/v1/demo/cache'
+order: 2100
+description: Cache-aside demo on the fixed key `demo:cache:key` with a 30 s TTL. The first call in a cold run is **MISS**; a repeat inside 30 s is **HIT**. The response is the same either way, so this test accepts both.
+scripts:
+- type: afterResponse
+  language: text/javascript
+  code: |-
+    pm.test("Cache demo returns 200", function () {
+        pm.response.to.have.status(200);
+    });
+    pm.test("X-Cache is MISS or HIT", function () {
+        pm.expect(["MISS", "HIT"]).to.include(pm.response.headers.get("X-Cache"));
+    });
+    pm.test("Cache store is memory", function () {
+        pm.expect(pm.response.headers.get("X-Cache-Store")).to.eql("memory");
+    });

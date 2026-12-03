@@ -1,0 +1,22 @@
+$kind: http-request
+name: 32 Contributions - Get unknown id (expect 404)
+method: GET
+url: '{{baseUrl}}/api/v1/contributions/9999'
+order: 1300
+description: Controller throws `NotFoundException`; the global handler maps it to the standard 404 body.
+headers:
+- key: Authorization
+  value: Bearer {{token}}
+scripts:
+- type: afterResponse
+  language: text/javascript
+  code: |-
+    pm.test("Unknown id returns 404", function () {
+        pm.response.to.have.status(404);
+    });
+    pm.test("Error body has error=not_found", function () {
+        var body = pm.response.json();
+        pm.expect(body.error).to.eql("not_found");
+        pm.expect(body.message).to.be.a("string").and.not.empty;
+        pm.expect(body.traceId).to.be.a("string").and.not.empty;
+    });

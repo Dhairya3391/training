@@ -1,0 +1,15 @@
+$kind: http-example
+name: 403 response
+request:
+  url: '{{baseUrl}}/api/v1/contributions/{{contributionId}}'
+  method: DELETE
+  headers:
+  - key: Authorization
+    value: Bearer {{token}}
+response:
+  statusCode: 403
+  statusText: Forbidden
+  headers: []
+  body:
+    type: text
+    content: ''

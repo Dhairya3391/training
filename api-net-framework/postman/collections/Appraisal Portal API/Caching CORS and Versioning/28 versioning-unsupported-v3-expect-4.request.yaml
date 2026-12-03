@@ -1,0 +1,16 @@
+$kind: http-request
+name: 28 Versioning - Unsupported V3 (expect 404)
+method: GET
+url: '{{baseUrl}}/api/v3/contributions'
+order: 1900
+description: No controller declares `[ApiVersion("3.0")]`, so the URL segment reader finds no route. This is a 404, not a server error.
+headers:
+- key: Authorization
+  value: Bearer {{token}}
+scripts:
+- type: afterResponse
+  language: text/javascript
+  code: |-
+    pm.test("Unsupported version returns 404", function () {
+        pm.response.to.have.status(404);
+    });

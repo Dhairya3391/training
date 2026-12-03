@@ -1,0 +1,43 @@
+$kind: http-example
+name: 200 response
+request:
+  url: '{{baseUrl}}/api/v1/contributions'
+  method: GET
+  headers:
+  - key: Authorization
+    value: Bearer {{token}}
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+  - key: Content-Type
+    value: application/json; charset=utf-8
+  - key: Cache-Control
+    value: public, max-age=30
+  - key: ETag
+    value: '"71718832760379bd91b18a333d95e10eb0c1e5d81988efe440f112c9fd44c360"'
+  - key: api-supported-versions
+    value: 1.0, 2.0
+  body:
+    type: json
+    content: |-
+      [
+        {
+          "id": 1,
+          "developer": "ajay",
+          "type": "Development",
+          "effort": 2.5,
+          "workDate": "2026-05-12T00:00:00",
+          "quarter": "Q2",
+          "evidenceLink": "https://example.com/evidence/1"
+        },
+        {
+          "id": 2,
+          "developer": "ajay",
+          "type": "CodeReview",
+          "effort": 1.0,
+          "workDate": "2026-06-03T00:00:00",
+          "quarter": "Q2",
+          "evidenceLink": "https://example.com/evidence/2"
+        }
+      ]

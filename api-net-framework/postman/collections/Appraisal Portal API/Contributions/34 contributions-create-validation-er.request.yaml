@@ -1,0 +1,33 @@
+$kind: http-request
+name: 34 Contributions - Create validation error (expect 400)
+method: POST
+url: '{{baseUrl}}/api/v1/contributions'
+order: 1500
+description: '`[Range(0.5, 24)]` on `Effort` fails. `[ApiController]` short-circuits with the demo''s validation body.'
+headers:
+- key: Content-Type
+  value: application/json
+- key: Authorization
+  value: Bearer {{token}}
+body:
+  type: json
+  content: |-
+    {
+      "developer": "ajay",
+      "type": "Development",
+      "effort": 100,
+      "workDate": "2026-11-20"
+    }
+scripts:
+- type: afterResponse
+  language: text/javascript
+  code: |-
+    pm.test("Invalid effort returns 400", function () {
+        pm.response.to.have.status(400);
+    });
+    pm.test("Error body has error=validation_failed", function () {
+        var body = pm.response.json();
+        pm.expect(body.error).to.eql("validation_failed");
+        pm.expect(body.message).to.be.a("string").and.not.empty;
+        pm.expect(body.traceId).to.be.a("string").and.not.empty;
+    });

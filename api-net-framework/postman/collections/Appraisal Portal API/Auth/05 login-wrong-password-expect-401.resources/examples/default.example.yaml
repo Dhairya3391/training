@@ -1,0 +1,23 @@
+$kind: http-example
+name: 401 response
+request:
+  url: '{{baseUrl}}/api/v1/auth/login'
+  method: POST
+  headers:
+  - key: Content-Type
+    value: application/json
+response:
+  statusCode: 401
+  statusText: Unauthorized
+  headers:
+  - key: Content-Type
+    value: application/problem+json; charset=utf-8
+  body:
+    type: json
+    content: |-
+      {
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.2",
+        "title": "Unauthorized",
+        "status": 401,
+        "traceId": "00-eb7010ed05cd37f870a62b09f5fa8d48-f70ebd35f8a64edc-00"
+      }

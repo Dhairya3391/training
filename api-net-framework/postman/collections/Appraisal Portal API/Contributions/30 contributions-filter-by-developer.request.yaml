@@ -1,0 +1,22 @@
+$kind: http-request
+name: 30 Contributions - Filter by developer and quarter (expect 200)
+method: GET
+url: '{{baseUrl}}/api/v1/contributions?developer=ajay&quarter=Q2'
+order: 1100
+description: Optional query filters on the V1 list.
+headers:
+- key: Authorization
+  value: Bearer {{token}}
+scripts:
+- type: afterResponse
+  language: text/javascript
+  code: |-
+    pm.test("Filtered list returns 200", function () {
+        pm.response.to.have.status(200);
+    });
+    pm.test("Every row matches the filters", function () {
+        pm.response.json().forEach(function (row) {
+            pm.expect(row.developer).to.eql("ajay");
+            pm.expect(row.quarter).to.eql("Q2");
+        });
+    });

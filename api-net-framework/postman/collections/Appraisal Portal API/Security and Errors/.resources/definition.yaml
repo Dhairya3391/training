@@ -1,0 +1,4 @@
+$kind: collection
+name: Security and Errors
+description: Anonymous vs authenticated calls, the standard error contract and the caching/debug demo endpoints.
+order: 2000

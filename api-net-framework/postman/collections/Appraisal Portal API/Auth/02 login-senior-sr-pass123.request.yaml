@@ -1,0 +1,28 @@
+$kind: http-request
+name: 02 Login - Senior (sr - pass123)
+method: POST
+url: '{{baseUrl}}/api/v1/auth/login'
+order: 1100
+description: Signs in the seeded **Senior Developer** (`sr`). Saves `srToken`.
+headers:
+- key: Content-Type
+  value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "username": "sr",
+      "password": "pass123"
+    }
+scripts:
+- type: afterResponse
+  language: text/javascript
+  code: |-
+    pm.test("Senior login returns 200", function () {
+        pm.response.to.have.status(200);
+    });
+    pm.test("Role is SeniorDeveloper", function () {
+        pm.expect(pm.response.json().role).to.eql("SeniorDeveloper");
+    });
+    var json = pm.response.json();
+    if (json.token) { pm.environment.set("srToken", json.token); }

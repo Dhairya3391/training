@@ -1,0 +1,17 @@
+$kind: http-example
+name: 204 response
+request:
+  url: '{{baseUrl}}/api/v1/contributions'
+  method: OPTIONS
+  headers:
+  - key: Origin
+    value: http://evil.example
+  - key: Access-Control-Request-Method
+    value: GET
+response:
+  statusCode: 204
+  statusText: No Content
+  headers: []
+  body:
+    type: text
+    content: ''
