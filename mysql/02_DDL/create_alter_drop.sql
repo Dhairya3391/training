@@ -9,7 +9,7 @@ USE appraisal_portal;
 -- CREATE: same style as schema.sql (PK, NOT NULL, CHECK, FK).
 DROP TABLE IF EXISTS demoWorkLog;
 
-CREATE TABLE demoWorkLog (
+CREATE TABLE demoWorkLog (  -- scratch table only
     id          INT AUTO_INCREMENT PRIMARY KEY,
     developerId INT NOT NULL,
     workType    VARCHAR(20) NOT NULL,

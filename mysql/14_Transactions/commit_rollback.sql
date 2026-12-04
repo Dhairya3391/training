@@ -7,8 +7,9 @@
 
 USE appraisal_portal;
 
+-- use: START TRANSACTION; ... COMMIT;   (or ROLLBACK; to undo)
 -- Happy path: both rows save together.
-START TRANSACTION;
+START TRANSACTION;  -- all or nothing
 
 INSERT INTO contribution (developerId, workType, effort, workDate, evidenceLink, periodId)
 VALUES (4, 'Documentation', 2.0, '2026-06-27', NULL, 4);

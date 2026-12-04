@@ -47,7 +47,7 @@
 ### Full Database Backup
 
 ```bash
-mysqldump -u root -p appraisal_portal > appraisal_backup.sql
+mysqldump -u root -p appraisal_portal > appraisal_backup.sql  # full backup
 ```
 
 Creates a complete backup of the database.

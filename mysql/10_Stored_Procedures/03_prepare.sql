@@ -7,6 +7,7 @@
 
 USE appraisal_portal;
 
+-- use: SET @v = ...; PREPARE stmt FROM @sql; EXECUTE stmt USING @v; DEALLOCATE PREPARE stmt;
 -- 1. Plain SELECT for comparison: the period is written into the SQL.
 SELECT developerId, workType, effort
 FROM contribution
@@ -88,8 +89,9 @@ END$$
 
 DELIMITER ;
 
+-- use: CALL sp_PrepareEffortByType(4, 'Development');   -- 4 = Q1 FY27
 -- Q1 FY27 development work, via the procedure.
-CALL sp_PrepareEffortByType(4, 'Development');
+CALL sp_PrepareEffortByType(4, 'Development');  -- 4 = Q1 FY27
 
 -- Same procedure, different arguments - no new SQL written.
 CALL sp_PrepareEffortByType(4, 'Design');

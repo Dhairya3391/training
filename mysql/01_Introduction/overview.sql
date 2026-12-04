@@ -18,6 +18,7 @@ USE appraisal_portal;
 --   keywords UPPERCASE, identifiers camelCase (developerId, workDate),
 --   no SELECT *, COUNT(id) not COUNT(*), BETWEEN dates in brackets,
 --   one-row lookups get LIMIT 1, procedure params p_ / locals v_.
+-- use: SELECT id, name, role FROM employee WHERE id = 4 LIMIT 1;
 SELECT id, name, role
 FROM employee
 WHERE id = 4

@@ -6,7 +6,7 @@
 USE appraisal_portal;
 
 -- SUM: total effort in the open quarter (Q1 FY27 = periodId 4).
-SELECT SUM(effort) AS q1fy27TotalEffort
+SELECT SUM(effort) AS q1fy27TotalEffort  -- total for periodId 4
 FROM contribution
 WHERE periodId = 4;
 

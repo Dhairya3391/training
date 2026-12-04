@@ -7,8 +7,9 @@
 
 USE appraisal_portal;
 
+-- use: WITH QuarterEffort AS (...) SELECT ... FROM QuarterEffort;
 -- Non-recursive CTE: Q1 FY27 effort per developer, then filter it.
-WITH QuarterEffort AS (
+WITH QuarterEffort AS (  -- named temp result
     SELECT developerId, SUM(effort) AS totalEffort
     FROM contribution
     WHERE periodId = 4
@@ -19,9 +20,10 @@ FROM QuarterEffort q
 INNER JOIN employee e ON e.id = q.developerId
 ORDER BY q.totalEffort DESC;
 
+-- use: WITH RECURSIVE OrgChain AS (anchor UNION ALL step) SELECT ... FROM OrgChain;
 -- Recursive CTE: full reporting chain under hardd (id 2).
 -- Anchor = hardd herself, recursive step = direct reports, UNION ALL grows it.
-WITH RECURSIVE OrgChain(id, name, role, managerId, orgLevel) AS (
+WITH RECURSIVE OrgChain(id, name, role, managerId, orgLevel) AS (  -- walks managerId
     SELECT id, name, role, managerId, 0
     FROM employee
     WHERE id = 2

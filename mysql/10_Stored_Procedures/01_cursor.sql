@@ -34,5 +34,6 @@ END$$
 
 DELIMITER ;
 
+-- use: CALL sp_CursorEffortTotal(4);   -- 4 = Q1 FY27
 -- Q1 FY27 total via cursor (compare with SELECT SUM in 06_Aggregates).
-CALL sp_CursorEffortTotal(4);
+CALL sp_CursorEffortTotal(4);  -- 4 = Q1 FY27

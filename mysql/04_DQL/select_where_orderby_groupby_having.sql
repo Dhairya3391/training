@@ -15,7 +15,7 @@ LIMIT 5;
 -- WHERE: server-side filter the grid (one developer, one quarter).
 SELECT workType, effort, workDate
 FROM contribution
-WHERE developerId = 4 AND periodId = 4
+WHERE developerId = 4 AND periodId = 4  -- one dev, one quarter
 ORDER BY workDate;
 
 -- ORDER BY: newest work last (grid default sort).

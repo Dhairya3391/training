@@ -11,7 +11,8 @@ SELECT developerId, periodId, SUM(effort) AS totalEffort
 FROM contribution
 GROUP BY developerId, periodId;
 
+-- use: SELECT developerId, periodId, totalEffort FROM vQuarterEffort;
 -- App code then just does:
 SELECT developerId, periodId, totalEffort
-FROM vQuarterEffort
+FROM vQuarterEffort  -- behaves like a table
 ORDER BY periodId, developerId;

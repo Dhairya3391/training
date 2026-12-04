@@ -11,7 +11,7 @@ USE appraisal_portal;
 SELECT developerId, workType, effort, workDate
 FROM contribution
 WHERE periodId = 4
-  AND effort > (SELECT AVG(effort) FROM contribution WHERE periodId = 4)
+  AND effort > (SELECT AVG(effort) FROM contribution WHERE periodId = 4)  -- inner runs once
 ORDER BY effort DESC;
 
 -- Nested with IN: developers who received a 5-star review in Q1 FY27.

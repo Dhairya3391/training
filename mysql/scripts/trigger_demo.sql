@@ -26,6 +26,7 @@ END $$
 
 DELIMITER ;
 
+-- use: INSERT INTO contribution (..., periodId) -> fires automatically.
 -- Test: this succeeds while Q1 FY27 is unlocked.
 -- INSERT INTO contribution (developerId, workType, effort, workDate, periodId)
--- VALUES (3, 'Testing', 1.0, '2026-05-20', 1);
+-- VALUES (3, 'Testing', 1.0, '2026-05-20', 1);  -- locked period -> blocked

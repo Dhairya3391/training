@@ -5,9 +5,10 @@
 
 USE appraisal_portal;
 
+-- use: EXPLAIN SELECT ...;   -- read type / key / rows in the grid
 -- Look for type: range/ref (good) vs ALL (full scan, bad),
 -- and key: idxContributionDate when filtering by workDate.
-EXPLAIN
+EXPLAIN  -- expect range + idxContributionDate
 SELECT developerId, SUM(effort)
 FROM contribution
 WHERE workDate BETWEEN '2026-04-01' AND '2026-06-30'

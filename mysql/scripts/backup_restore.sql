@@ -4,7 +4,7 @@
 -- bad import wipes contributions.
 -- Author: dhairya
 -- Full backup to a file:
--- mysqldump -u root -p appraisal_portal > appraisal_backup.sql
+-- mysqldump -u root -p appraisal_portal > appraisal_backup.sql  -- full backup
 
 -- Restore from that file:
 -- mysql -u root -p appraisal_portal < appraisal_backup.sql

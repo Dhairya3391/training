@@ -11,7 +11,7 @@ WHERE developerId = 4 AND workDate = '2026-06-29';
 
 -- INSERT: ajay logs one testing entry in the open quarter (periodId 4 = Q1 FY27).
 INSERT INTO contribution (developerId, workType, effort, workDate, evidenceLink, periodId)
-VALUES (4, 'Testing', 2.0, '2026-06-29', NULL, 4);
+VALUES (4, 'Testing', 2.0, '2026-06-29', NULL, 4);  -- period 4 = open quarter
 
 -- Verify: newest entry for ajay in Q1 FY27.
 SELECT id, workType, effort, workDate

@@ -10,7 +10,7 @@ USE appraisal_portal;
 -- Every contribution with the developer's name.
 SELECT e.name AS developerName, c.workType, c.effort, c.workDate
 FROM contribution c
-INNER JOIN employee e ON e.id = c.developerId
+INNER JOIN employee e ON e.id = c.developerId  -- names, not ids
 ORDER BY c.workDate
 LIMIT 5;
 

@@ -8,7 +8,7 @@ USE appraisal_portal;
 
 -- UNION: merges two lists, removes duplicates.
 SELECT name FROM employee WHERE role = 'SrDeveloper'
-UNION
+UNION  -- dedupes
 SELECT name FROM employee WHERE role = 'JrDeveloper';
 
 -- UNION ALL: keeps duplicates, so it is faster when you know

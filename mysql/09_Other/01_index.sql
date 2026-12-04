@@ -6,6 +6,7 @@
 
 USE appraisal_portal;
 
+-- use: SHOW INDEX FROM contribution;   -- list the indexes
 -- What exists (from project/schema.sql, also project/demo/02_Tables/06_indexes.sql).
 SHOW INDEX FROM contribution;
 SHOW INDEX FROM employee;
@@ -14,7 +15,7 @@ SHOW INDEX FROM employee;
 -- Check with EXPLAIN in 13_Explain - expect key: idxContributionDate.
 SELECT developerId, SUM(effort) AS totalEffort
 FROM contribution
-WHERE (workDate BETWEEN '2026-04-01' AND '2026-06-30')
+WHERE (workDate BETWEEN '2026-04-01' AND '2026-06-30')  -- uses idxContributionDate
 GROUP BY developerId;
 
 -- Re-apply safely if a fresh database missed them (fails only if

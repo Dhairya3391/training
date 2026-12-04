@@ -19,7 +19,8 @@ END$$
 
 DELIMITER ;
 
-select QuarterOf('2022-05-23');
+-- use: SELECT QuarterOf('2026-05-23');   -> 'Q2'
+select QuarterOf('2022-05-23');  -- -> 'Q2' (Q1..Q4)
 
 -- Try it on contribution dates.
 SELECT workDate, QuarterOf(workDate) AS quarter

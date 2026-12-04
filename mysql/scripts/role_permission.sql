@@ -122,14 +122,15 @@ FROM appRolePermission arp
 GROUP BY arp.roleName
 ORDER BY permissionCount, arp.roleName;
 
+-- use: INSERT INTO appRolePermission ... = grant; DELETE ... = revoke.
 -- Manage without schema changes: grant period.lock to TeamLead,
 -- verify, then revoke it again to leave the seed untouched.
-INSERT INTO appRolePermission (roleName, permissionId) VALUES ('TeamLead', 7);
+INSERT INTO appRolePermission (roleName, permissionId) VALUES ('TeamLead', 7);  -- grant
 
 SELECT arp.roleName, COUNT(arp.permissionId) AS permissionCount
 FROM appRolePermission arp
 WHERE arp.roleName = 'TeamLead'
 GROUP BY arp.roleName;
 
-DELETE FROM appRolePermission
+DELETE FROM appRolePermission  -- revoke
 WHERE roleName = 'TeamLead' AND permissionId = 7;

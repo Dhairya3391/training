@@ -6,10 +6,11 @@
 
 USE appraisal_portal;
 
+-- use: EXPLAIN SELECT ...;   -- read type / key / rows in the grid
 -- Good plan: date-range filter uses idxContributionDate (type: range).
 
 -- added format attribute to get traditional table format
-EXPLAIN FORMAT=TRADITIONAL
+EXPLAIN FORMAT=TRADITIONAL  -- want range + key, not ALL + NULL
 SELECT developerId, SUM(effort)
 FROM contribution
 WHERE workDate BETWEEN '2026-04-01' AND '2026-06-30'

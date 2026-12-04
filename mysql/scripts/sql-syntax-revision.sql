@@ -5,7 +5,7 @@
 -- dropped and rebuilt each run so it stays rerunnable.
 USE appraisal_portal;
 
-DROP TABLE IF EXISTS project;
+DROP TABLE IF EXISTS project;  -- scratch only
 DROP TABLE IF EXISTS emp;
 
 -- DDL with constraints

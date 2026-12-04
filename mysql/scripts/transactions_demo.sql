@@ -6,10 +6,11 @@
 
 USE appraisal_portal;
 
+-- use: START TRANSACTION; ... COMMIT;   (or ROLLBACK; to undo)
 -- Happy path: both rows save.
 -- periodId 4 = Q1 FY27, the open quarter. A locked period (1-3)
 -- cannot be used here: trg_no_locked_period_insert rejects the insert.
-START TRANSACTION;
+START TRANSACTION;  -- all or nothing
 
 INSERT INTO contribution (developerId, workType, effort, workDate, periodId)
 VALUES (3, 'Documentation', 2.0, '2026-05-21', 4);

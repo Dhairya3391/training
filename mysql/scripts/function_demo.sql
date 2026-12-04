@@ -22,8 +22,9 @@ END $$
 
 DELIMITER ;
 
+-- use: SELECT QuarterOf('2026-05-12');   -> 'Q2'
 -- Try it on contribution dates.
-SELECT workDate, QuarterOf(workDate) AS quarter
+SELECT workDate, QuarterOf(workDate) AS quarter  -- 'Q1'..'Q4' from a DATE
 FROM contribution
 ORDER BY workDate
 LIMIT 5;

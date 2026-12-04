@@ -8,13 +8,13 @@ USE appraisal_portal;
 
 -- UNION: Sr + Jr developers in one list, duplicates removed.
 SELECT name FROM employee WHERE role = 'SrDeveloper'
-UNION
+UNION  -- dedupes
 SELECT name FROM employee WHERE role = 'JrDeveloper'
 ORDER BY name;
 
 -- UNION ALL: same list, duplicates kept (faster when you know there are none).
 SELECT name FROM employee WHERE role = 'SrDeveloper'
-UNION ALL
+UNION ALL  -- keeps duplicates
 SELECT name FROM employee WHERE role = 'JrDeveloper'
 ORDER BY name;
 

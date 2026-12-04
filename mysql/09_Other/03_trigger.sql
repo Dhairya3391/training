@@ -29,9 +29,10 @@ END$$
 
 DELIMITER ;
 
+-- use: INSERT INTO contribution (..., periodId) -> trigger checks it (no CALL).
 -- Test while Q1 FY27 (id 4) is unlocked: succeeds, then clean up.
 INSERT INTO contribution (developerId, workType, effort, workDate, periodId)
-VALUES (4, 'Testing', 1.0, '2026-06-28', 4);
+VALUES (4, 'Testing', 1.0, '2026-06-28', 4);  -- open period -> allowed
 
 DELETE FROM contribution
 WHERE developerId = 4 AND workDate = '2026-06-28' AND periodId = 4

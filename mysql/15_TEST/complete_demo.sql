@@ -23,7 +23,7 @@ ORDER BY e.name;
 
 -- 2. View matches the report (needs 11_Views run once): same totals, simpler query.
 SELECT developerName, totalEffort
-FROM vAppraisalSummary
+FROM vAppraisalSummary  -- view from 11_Views
 WHERE periodId = 4
 ORDER BY developerName;
 

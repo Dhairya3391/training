@@ -42,5 +42,6 @@ END$$
 
 DELIMITER ;
 
+-- use: CALL sp_QuarterReportTemp(4);   -- 4 = Q1 FY27
 -- Q1 FY27 appraisal report via temp tables.
-CALL sp_QuarterReportTemp(4);
+CALL sp_QuarterReportTemp(4);  -- 4 = Q1 FY27
