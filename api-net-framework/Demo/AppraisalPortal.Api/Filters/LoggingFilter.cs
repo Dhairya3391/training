@@ -1,32 +1,41 @@
+using System;
 using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Filters;
+using System.Net.Http;
+using System.Web.Http.Controllers;
+using System.Web.Http.Filters;
 
-namespace AppraisalPortal.Api;
-
-/// <summary>
-/// Cross-cutting action logging through the built-in ILogger. Registered with
-/// AddService&lt;LoggingFilter&gt;() so DI supplies the logger, not an attribute.
-/// </summary>
-public class LoggingFilter(ILogger<LoggingFilter> logger) : IAsyncActionFilter
+namespace AppraisalPortal.Api
 {
-    public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+    /// <summary>
+    /// Cross-cutting action logging. Registered globally in WebApiConfig rather than
+    /// as an attribute. Request.Properties carries the stopwatch because filter
+    /// instances are shared across requests.
+    /// </summary>
+    public class LoggingFilter : ActionFilterAttribute
     {
-        var stopwatch = Stopwatch.StartNew();
-        var executed = await next();
-        stopwatch.Stop();
+        private const string StopwatchKey = "LoggingFilter.Stopwatch";
 
-        var statusCode = executed.Result switch
+        public override void OnActionExecuting(HttpActionContext actionContext)
         {
-            ObjectResult objectResult => objectResult.StatusCode ?? StatusCodes.Status200OK,
-            StatusCodeResult statusCodeResult => statusCodeResult.StatusCode,
-            _ => executed.HttpContext.Response.StatusCode
-        };
+            actionContext.Request.Properties[StopwatchKey] = Stopwatch.StartNew();
+        }
 
-        logger.LogInformation(
-            "Action {Action} -> {StatusCode} in {ElapsedMs:0.00}ms",
-            context.ActionDescriptor.DisplayName,
-            statusCode,
-            stopwatch.Elapsed.TotalMilliseconds);
+        public override void OnActionExecuted(HttpActionExecutedContext context)
+        {
+            var stopwatch = context.Request.Properties.ContainsKey(StopwatchKey)
+                ? context.Request.Properties[StopwatchKey] as Stopwatch
+                : null;
+
+            if (stopwatch != null)
+            {
+                stopwatch.Stop();
+            }
+
+            var statusCode = context.Response == null ? 0 : (int)context.Response.StatusCode;
+            Trace.TraceInformation("Action {0} -> {1} in {2:0.00}ms",
+                context.ActionContext.ActionDescriptor.ActionName,
+                statusCode,
+                stopwatch == null ? 0 : stopwatch.Elapsed.TotalMilliseconds);
+        }
     }
 }

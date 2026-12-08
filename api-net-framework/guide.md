@@ -1,24 +1,30 @@
-# Basic API (.NET 10) — Guide
+# Basic API (.NET Framework 4.8) — Guide
 
-Module focus: the API layer for the portal — debugging in Visual Studio / VS Code,
-JWT + CORS security, exception handling, HTTP and server caching, API versioning,
-OpenAPI/Scalar, Postman and the complete demo.
+Module focus: the API layer for the portal — debugging in Visual Studio, JWT + CORS
+security, exception handling, HTTP and server caching, API versioning,
+Swagger/Swagger UI, Postman and the complete demo.
 
-The demo app lives in `Demo/AppraisalPortal.Api/` — an **ASP.NET Core** app on
-**.NET 10** (`Microsoft.NET.Sdk.Web`), built with controllers, dependency injection,
-the generic host and the modern middleware pipeline.
+The demo app lives in `Demo/AppraisalPortal.Api/` — an **ASP.NET Web API 2** app on
+**.NET Framework 4.8**, hosted by **IIS Express**, bootstrapped entirely by an
+**OWIN `Startup` class**. There is deliberately no `Global.asax`: `Startup.cs` owns
+the whole boot sequence (database seed → JWT middleware → Web API dispatcher).
 
-```bash
-dotnet run --project api-net-framework/Demo/AppraisalPortal.Api
+```text
+# Windows + Visual Studio 2022: open the project and press F5 (IIS Express).
+# The launch profile pins http://localhost:52341 (see launchSettings.json).
+
+# On macOS/Linux you can compile (reference assemblies are a NuGet package):
+dotnet build api-net-framework/Demo/AppraisalPortal.Api/AppraisalPortal.Api.csproj
+# Running still needs Windows/IIS Express or Mono — the dotnet CLI cannot host net48.
 ```
 
 | URL | What |
 | --- | --- |
 | `http://localhost:52341/api/v1/demo/ping` | health-style probe |
-| `http://localhost:52341/scalar/` | Scalar API reference |
-| `http://localhost:52341/openapi/v1.json` | OpenAPI 3.1 document, v1 |
-| `http://localhost:52341/openapi/v2.json` | OpenAPI 3.1 document, v2 |
-| `http://localhost:52341/swagger.html` | legacy link → 302 `/scalar` |
+| `http://localhost:52341/swagger` | 302 → `/swagger/ui/index` (Swagger UI) |
+| `http://localhost:52341/swagger/ui/index` | interactive Swagger UI |
+| `http://localhost:52341/swagger/docs/v1` | Swagger 2.0 document, v1 |
+| `http://localhost:52341/swagger/docs/v2` | Swagger 2.0 document, v2 |
 
 Postman assets: `api-net-framework/postman/` (start with `postman/README.md`).
 
@@ -32,18 +38,17 @@ mysql -h 127.0.0.1 -P 3306 -u root -p \
   < api-net-framework/Demo/db/setup-mysql.sql
 ```
 
-The connection string lives in
-`Demo/AppraisalPortal.Api/appsettings.json`:
+The connection string lives in `Demo/AppraisalPortal.Api/Web.config`:
 
 ```text
 Server=127.0.0.1;Port=3306;Database=appraisal_portal_demo;
 User ID=appraisal;Password=Appraisal#2026;SslMode=Preferred
 ```
 
-On startup `PortalRepository.InitializeAsync` creates `portal_users`,
-`portal_contributions` and `portal_reviews` if they are missing, then seeds the four
-demo users (`jr`, `sr`, `tl`, `pl` / `pass123`) and two contributions. Data survives
-restarts, so repeated collection runs keep adding rows. To reset the demo:
+`PortalRepository.Initialize()` is called from `Startup.Configuration` and creates
+`portal_users`, `portal_contributions` and `portal_reviews` if missing, then seeds the
+four demo users (`jr`, `sr`, `tl`, `pl` / `pass123`) and two contributions. Data
+survives restarts, so repeated collection runs keep adding rows. To reset the demo:
 
 ```bash
 mysql -h 127.0.0.1 -P 3306 -u root -p \
@@ -51,24 +56,26 @@ mysql -h 127.0.0.1 -P 3306 -u root -p \
 # then rerun setup-mysql.sql and start the API
 ```
 
-> The checked-in demo password is local-only training config. Use user secrets or
-> environment variables for anything real.
+> The checked-in demo password is local-only training config. Use a protected
+> `Web.config` transform / environment replacement for anything real.
 
-> Mac note: Visual Studio 2022 is Windows-only. On macOS use VS Code with the C#
-> Dev Kit, Rider, or the `dotnet` CLI plus `vsdbg`. The .NET 10 runtime, debugger
-> and ASP.NET Core pipeline behave the same; only the IDE chrome differs.
+> Mac note: Visual Studio 2022 is Windows-only. On macOS the code compiles with the
+> .NET SDK (`Microsoft.NETFramework.ReferenceAssemblies.net48` supplies the reference
+> assemblies) but Web API 2 + IIS Express needs Windows, or Mono for a self-hosted
+> equivalent. The C# language version is pinned to 7.3 so Core-only syntax cannot
+> creep into this module.
 
 ## Topic map
 
 | Training sheet | Code / doc | File |
 | ------ | ------- | ---- |
 | Debugging | `Debugging/`, `/api/v1/demo/debug` | `Demo/AppraisalPortal.Api/Debugging/DebugPlayground.cs`, `Controllers/DemoController.cs` |
-| Security — CORS & Auth | `Security/`, `AuthController`, `/api/v1/demo/cors` | `Demo/AppraisalPortal.Api/Security/*`, `Controllers/*` |
-| Security — Exception Handling | `IExceptionHandler` implementation | `Demo/AppraisalPortal.Api/Filters/ApiExceptionHandler.cs` |
-| Caching — HTTP + server | `HttpCacheAttribute`, `CacheService` | `Demo/AppraisalPortal.Api/Filters/HttpCacheAttribute.cs`, `Caching/CacheService.cs` |
-| Versioning | `Asp.Versioning` + V1/V2 controllers | `Controllers/ContributionsV1Controller.cs`, `ContributionsV2Controller.cs` |
-| Data | `PortalRepository` (MySqlConnector) | `Demo/AppraisalPortal.Api/Data/PortalRepository.cs` |
-| Tools — OpenAPI/Scalar | `Program.cs`, `OpenApi/BearerSecuritySchemeTransformer.cs` | `Demo/AppraisalPortal.Api/Program.cs` |
+| Security — CORS & Auth | Web API CORS + OWIN JWT | `App_Start/WebApiConfig.cs`, `Startup.cs`, `Security/*` |
+| Security — Exception Handling | `ExceptionFilterAttribute` | `Filters/ApiExceptionFilter.cs` |
+| Caching — HTTP + server | `HttpCacheAttribute`, `CacheService` | `Filters/HttpCacheAttribute.cs`, `Caching/CacheService.cs` |
+| Versioning | literal v1/v2 prefixes + message handler | `Common/ApiVersion.cs`, `App_Start/WebApiConfig.cs` |
+| Data | `PortalRepository` (MySqlConnector) | `Data/PortalRepository.cs` |
+| Tools — Swagger | Swashbuckle 5.x + Swagger UI | `App_Start/SwaggerConfig.cs` |
 | Tools — Postman | `postman/` | `api-net-framework/postman/` |
 | TEST — complete demo | `TEST.md`, `postman/documents/Test-Runbook.md` | `api-net-framework/TEST.md` |
 
@@ -76,15 +83,13 @@ mysql -h 127.0.0.1 -P 3306 -u root -p \
 
 ### 1.1 Introduction
 
-- `dotnet run` starts the app with a debug-friendly build; `dotnet run -c Release`
-  builds optimized code.
-- In Visual Studio: `F5` = start with debugging, `Ctrl+F5` = start without.
-- In VS Code: **Run and Debug** → `.NET: Launch a local .NET Core Web App` (or
-  attach to the running process with `dotnet` + `vsdbg`).
+- In Visual Studio with IIS Express: `F5` = start with debugging, `Ctrl+F5` = start
+  without. The worker process is `iisexpress.exe`; attach with **Debug > Attach to
+  Process** if it is already running.
+- In VS Code on Windows: attach to `iisexpress.exe` with the C# debugger.
 - Debug toolbar: Continue (F5), Step Over (F10), Step Into (F11), Step Out
   (Shift+F11), Stop (Shift+F5).
-- Debug windows: Call Stack, Locals, Autos, Watch, Immediate, Breakpoints, Output,
-  Threads, Modules, Parallel Stacks.
+- Debug windows: Call Stack, Locals, Autos, Watch, Immediate, Output, Threads, Modules.
 
 ### 1.2 Debug points
 
@@ -97,10 +102,9 @@ mysql -h 127.0.0.1 -P 3306 -u root -p \
   `DemoController.Debug → DebugPlayground.Snapshot → QuarterHelper.ToQuarter`.
 - **Locals** — variables of the current frame.
 - **Autos** — compiler-suggested locals around the current statement.
-- **Watch** — expressions such as `contribution.Effort`, `Quarter`,
-  `steps.Count`.
+- **Watch** — expressions such as `contribution.Effort`, `Quarter`, `steps.Count`.
 - **Immediate** — C# REPL in the debug context (`contribution.Effort * 2`).
-- **Output** — `Debug.WriteLine` / `ILogger` output.
+- **Output** — `Debug.WriteLine` / `Trace` output.
 
 ### 1.4 Edit and continue
 
@@ -116,11 +120,10 @@ Edits that change a method signature or control flow force a rebuild/restart.
 
 ### 1.6 Data inspector
 
-Hover a variable for a Data Tip; pin it to keep it. Visual Studio 2022 also has the
-**Data Inspector** (magnifier / `Debug > Windows > Data Inspector`). The
-`Contribution` class carries
-`[DebuggerDisplay("Developer: {Developer} Type: {Type} Effort: {Effort}h")]`, so a
-collection of contributions is readable without expanding every node.
+Hover a variable for a Data Tip; pin it to keep it. Visual Studio also has the
+**Data Inspector** (`Debug > Windows > Data Inspector`). The `Contribution` class
+carries `[DebuggerDisplay("Developer: {Developer} Type: {Type} Effort: {Effort}h")]`,
+so a collection of contributions is readable without expanding every node.
 
 ### 1.7 Conditional compilation
 
@@ -131,7 +134,6 @@ collection of contributions is readable without expanding every node.
 ```
 
 `DebugPlayground.BuildMode()` uses the same idea to report `DEBUG` or `RELEASE`.
-`[Conditional("DEBUG")]` removes call sites in Release builds.
 
 ### 1.8 Demo
 
@@ -160,59 +162,49 @@ non-simple request the browser sends an `OPTIONS` preflight with
 `Access-Control-Request-Method`; the server answers with allow-origin, allow-methods
 and allow-headers.
 
-In ASP.NET Core, CORS is middleware:
+In Web API 2, CORS is an attribute-driven filter:
 
 ```csharp
-builder.Services.AddCors(options =>
-{
-    options.AddDefaultPolicy(policy => policy
-        .WithOrigins("http://localhost:3000")
-        .AllowAnyHeader()
-        .AllowAnyMethod());
-    options.AddPolicy("DemoCors", policy => policy
-        .WithOrigins("http://localhost:3000")
-        .WithMethods("GET")
-        .AllowAnyHeader());
-});
+// App_Start/WebApiConfig.cs
+config.EnableCors(new EnableCorsAttribute("http://localhost:3000", "*", "*"));
 
-app.UseCors();
+// per-action override (GET-only) on /api/v1/demo/cors
+[EnableCors(origins: "http://localhost:3000", headers: "*", methods: "GET")]
 ```
 
-The order matters: `UseCors()` must run before `UseAuthentication()` /
-`UseAuthorization()`. Per-action override: `[EnableCors("DemoCors")]` on
-`GET /api/v1/demo/cors`. Disallowed origins get a 204 preflight with no allow
-headers, so the browser blocks the call.
+The Web API CORS message handler answers preflight before the action runs. A
+disallowed origin gets a 200/204 with no allow-origin header, so the browser blocks
+the call.
 
 ### 2.2 Authentication vs authorization
 
 - **AuthN** = who are you? A JWT from `POST /api/v1/auth/login`.
 - **AuthZ** = what may you do? `[Authorize]` and
   `[Authorize(Roles = "TeamLead,ProjectLead,Architect")]` read the `role` claim.
-
-There is no custom `AuthorizeRoleAttribute` anymore: ASP.NET Core's built-in role
-authorization is enough because `TokenValidationParameters.RoleClaimType = "role"`
-and `MapInboundClaims = false` keep the claim name stable.
+- Web API 2 has no custom authorize attribute here: the built-in role authorization
+  is enough because `RoleClaimType = "role"` keeps the claim name stable.
 
 ### 2.3 JWT
 
 - Header.payload.signature, HMAC-SHA256.
 - Claims: `sub`, `employeeId`, `displayName`, `role`; 2-hour expiry.
-- Issued by `JwtTokenService` with the modern `JsonWebTokenHandler` (not the legacy
-  `JwtSecurityTokenHandler`).
-- Validated by `Microsoft.AspNetCore.Authentication.JwtBearer`:
+- Issued by `JwtTokenService` with the **classic** `JwtSecurityTokenHandler` (the
+  .NET Framework counterpart of Core's modern `JsonWebTokenHandler`).
+- Validated by OWIN/Katana `UseJwtBearerAuthentication` in `Startup.cs`:
   issuer, audience, lifetime, signing key, 5-minute clock skew.
-- Flow: login → token → `Authorization: Bearer <token>` → middleware validates →
-  `HttpContext.User` → `[Authorize]` passes or returns 401/403.
+- `JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear()` preserves the raw
+  claim names (the Framework equivalent of `MapInboundClaims = false`).
+- Flow: login → token → `Authorization: Bearer <token>` → OWIN middleware validates →
+  `IPrincipal` → `[Authorize]` passes or returns 401/403.
 
 ### 2.4 Exception handling
 
-Never leak stack traces. `ApiExceptionHandler` implements `IExceptionHandler` and is
-registered with:
+Never leak stack traces. `ApiExceptionFilter` implements `ExceptionFilterAttribute`
+and is registered globally in `WebApiConfig`:
 
 ```csharp
-builder.Services.AddExceptionHandler<ApiExceptionHandler>();
-builder.Services.AddProblemDetails();   // required by UseExceptionHandler
-app.UseExceptionHandler();
+config.Filters.Add(new ApiExceptionFilter());
+config.IncludeErrorDetailPolicy = IncludeErrorDetailPolicy.Never;
 ```
 
 `ApiException` subclasses map to status codes:
@@ -224,11 +216,10 @@ app.UseExceptionHandler();
 | `ForbiddenException` | 403 | `forbidden` |
 | anything else | 500 | `server_error` |
 
-Every body is `{ error, message, traceId }`. Model validation is handled separately
-by `InvalidModelStateResponseFactory`, which returns the same shape for `[ApiController]`
-short-circuits. Login failures and auth-middleware 401/403 are intentionally
-different: `Unauthorized()` returns RFC 9110 `application/problem+json`, and the
-JWT middleware returns an empty body with `WWW-Authenticate`.
+Every body is `{ error, message, traceId }`. Model validation is handled by
+`ModelValidationFilter`, which short-circuits invalid `ModelState` into the same
+shape. Login failures return an empty Web API 401; the JWT middleware returns an
+empty 401 with `WWW-Authenticate: Bearer` (`invalid_token` for a bad token).
 
 ### 2.5 Demo
 
@@ -242,14 +233,14 @@ JWT middleware returns an empty body with `WWW-Authenticate`.
 - *CORS vs authentication?* CORS is a browser policy; JWT is application authN.
 - *401 vs 403?* 401 = not authenticated; 403 = authenticated but not allowed.
 - *JWT expiry/refresh?* Short-lived token + re-login; this demo does not implement refresh.
-- *Why a global exception handler?* One place for status mapping; controllers stay clean.
-- *Why `AddProblemDetails()`?* `UseExceptionHandler()` needs a problem-details service.
+- *Why a global exception filter?* One place for status mapping; controllers stay clean.
+- *Why clear the inbound claim map?* Otherwise `role` becomes a long WS-Federation URI.
 
 ## 3. Caching (4 WH)
 
 ### 3.1 HTTP caching (ETag / 304)
 
-`[HttpCache(DurationSeconds = 30)]` is an `IAsyncResultFilter`. It sets:
+`[HttpCache(DurationSeconds = 30)]` is an `ActionFilterAttribute`. It sets:
 
 ```text
 Cache-Control: public, max-age=30
@@ -264,11 +255,11 @@ A request with a matching `If-None-Match` (quoted or unquoted) returns
 
 ### 3.2 Server-side caching (cache-aside)
 
-`CacheService.GetOrAdd(key, ttl, factory)` wraps `IMemoryCache`:
+`CacheService.GetOrAdd(key, ttl, factory)` wraps `System.Runtime.Caching.MemoryCache`:
 
 1. Look up the key.
 2. Hit → return the cached value with `FromCache = true`.
-3. Miss → run the factory, store with TTL, return `FromCache = false`.
+3. Miss → run the factory, store with an absolute expiration, return `FromCache = false`.
 
 The controller exposes `X-Cache: HIT|MISS` and `X-Cache-Store: memory`.
 
@@ -283,50 +274,32 @@ The controller exposes `X-Cache: HIT|MISS` and `X-Cache-Store: memory`.
 - *Cache-aside pattern?* Read cache → miss → load source → store → return.
 - *What invalidates?* TTL expiry or an explicit `Remove` (the demo relies on TTL).
 - *HTTP cache vs server cache?* Client/proxy vs process memory; different lifetimes.
-- *Why `IMemoryCache` and not Redis?* The demo stays single-process; the
-  `CacheService` seam is where a distributed cache would plug in.
+- *Why `MemoryCache` and not Redis?* The demo stays single-process; `CacheService`
+  is the seam where a distributed cache would plug in.
 
 ## 4. Versioning
 
 Why: a breaking change must not break existing clients.
 
-| Technique | Request shape | Reader |
+| Technique | Request shape | Framework mechanism |
 | --- | --- | --- |
-| URL segment (used) | `/api/v2/contributions` | `UrlSegmentApiVersionReader` |
-| Query string | `/api/contributions?api-version=2.0` | `QueryStringApiVersionReader` |
-| Header | `X-Api-Version: 2.0` | `HeaderApiVersionReader` |
-| Media type | `Accept: application/json;v=2.0` | `MediaTypeApiVersionReader` |
-| Combined | any of the above | `ApiVersionReader.Combine(...)` |
+| URL segment (used) | `/api/v2/contributions` | literal `v2` in `[RoutePrefix]` + `ApiVersionMessageHandler` |
+| Query string | `/api/contributions?api-version=2.0` | read `Request.GetQueryNameValuePairs()` in a handler |
+| Header | `X-Api-Version: 2.0` | read `request.Headers` in a handler |
+| Media type | `Accept: application/json;v=2.0` | content negotiation / handler |
+| Combined | any of the above | check all three in the handler |
 
-Implementation (`Program.cs`):
-
-```csharp
-builder.Services
-    .AddApiVersioning(options =>
-    {
-        options.DefaultApiVersion = new ApiVersion(1, 0);
-        options.AssumeDefaultVersionWhenUnspecified = true;
-        options.ReportApiVersions = true;
-        options.ApiVersionReader = new UrlSegmentApiVersionReader();
-    })
-    .AddMvc()
-    .AddApiExplorer(options =>
-    {
-        options.GroupNameFormat = "'v'VVV";
-        options.SubstituteApiVersionInUrl = true;
-    })
-    .AddOpenApi(...);
-```
-
-Controllers declare `[ApiVersion("1.0")]` / `[ApiVersion("2.0")]`; the route uses
-`api/v{version:apiVersion}/...` instead of hard-coding `v1`/`v2`. `ReportApiVersions`
-adds `api-supported-versions` to responses.
+`Asp.Versioning` has no .NET Framework package, so this module implements a small
+equivalent: `[ApiVersion("1.0")]` is controller metadata (used by Swagger grouping),
+while `Common/ApiVersion.cs` holds `ApiVersionMessageHandler`, which rejects
+unsupported versions (e.g. `/api/v3/...` → 404) and adds `api-supported-versions` to
+every response. Alternatives are documented as comments in `App_Start/WebApiConfig.cs`.
 
 Demo:
 
 - V1 `GET /api/v1/contributions` → bare array.
 - V2 `GET /api/v2/contributions` → `{ data, page, pageSize, total, version: "v2" }`.
-- `/api/v3/contributions` → 404 (no controller declares 3.0).
+- `/api/v3/contributions` → 404 (no handler declares version 3).
 
 ### 4.1 Viva talking points
 
@@ -334,22 +307,21 @@ Demo:
   easy to route and document.
 - *Breaking vs non-breaking?* Adding optional fields is non-breaking; changing the
   response shape is breaking.
-- *Why not hard-code `v1` in the route?* `[ApiVersion]` + the constraint keeps one
-  template, and the package handles selection, discovery and per-version documents.
+- *Why not rely on Asp.Versioning here?* It targets ASP.NET Core; the Framework demo
+  uses a message handler + literal route prefixes instead.
 
-## 5. Tools — OpenAPI and Scalar (2 WH)
+## 5. Tools — Swagger and Swagger UI (2 WH)
 
-- `Microsoft.AspNetCore.OpenApi` generates OpenAPI 3.1 from the controllers and XML
-  comments (`GenerateDocumentationFile` is on).
-- `Asp.Versioning.OpenApi` + `.WithDocumentPerVersion()` produce one document per
-  version: `/openapi/v1.json`, `/openapi/v2.json`.
-- `BearerSecuritySchemeTransformer` implements `IOpenApiDocumentTransformer` and
-  `IOpenApiOperationTransformer`: it registers the `Bearer` scheme in every document
-  and marks non-`[AllowAnonymous]` operations as requiring it.
-- `Scalar.AspNetCore` renders the interactive UI at `/scalar/`; the version dropdown
-  is built from `app.DescribeApiVersions()`.
-- The old `/swagger.html` and `/swagger/docs/{version}` URLs are kept as 302
-  redirects so old notes still work. Swashbuckle is not used.
+- `Swashbuckle` 5.6 generates Swagger **2.0** from Web API 2 controllers and
+  attribute routes, with one document per version from
+  `SwaggerConfig.MultipleApiVersions`.
+- Documents live at `/swagger/docs/v1` and `/swagger/docs/v2`; the resolver filters
+  paths by the literal `v1`/`v2` segment in each route template.
+- `BearerSecurityOperationFilter` marks non-`[AllowAnonymous]` operations with the
+  `Bearer` apiKey scheme, which gives Swagger UI a working **Authorize** button.
+- Swagger UI is served at `/swagger/ui/index`; `/swagger` redirects there. The
+  version dropdown is enabled through `EnableDiscoveryUrlSelector()`.
+- Scalar has no .NET Framework integration; the Core module is where Scalar appears.
 
 ## 6. Tools — Postman (3 WH)
 
@@ -365,6 +337,8 @@ Demo:
 - Data-driven request 46 runs with `-d postman/data/contributions.csv` or
   `postman/data/contributions.json`. Postman Datasets are a paid feature, so the
   workspace intentionally ships only free iteration files.
+- Static Swagger 2.0 snapshots: `postman/specs/appraisal-portal-v1.swagger.json` and
+  `appraisal-portal-v2.swagger.json`.
 - See `postman/README.md` for commands, and `postman/documents/Test-Runbook.md` for
   the presenter script.
 
@@ -387,23 +361,28 @@ request-by-request script.
 | GET | `/api/v2/contributions` | JWT | versioned page envelope |
 | GET/POST | `/api/v1/reviews` | JWT / JWT + role | list / submit review |
 | GET | `/api/v1/demo/*` | mixed | ping, CORS, cache, debug, errors |
-| GET | `/openapi/v1.json` | - | OpenAPI JSON (v1) |
-| GET | `/openapi/v2.json` | - | OpenAPI JSON (v2) |
-| GET | `/scalar/` | - | Scalar UI |
+| GET | `/swagger/docs/v1` | - | Swagger 2.0 document (v1) |
+| GET | `/swagger/docs/v2` | - | Swagger 2.0 document (v2) |
+| GET | `/swagger` | - | 302 → `/swagger/ui/index` |
 
 ## Project layout
 
 ```text
 Demo/AppraisalPortal.Api/
-├── Program.cs                       # host, DI, auth, CORS, versioning, OpenAPI/Scalar
-├── AppraisalPortal.Api.csproj       # net10.0, package references
-├── Caching/CacheService.cs          # IMemoryCache cache-aside
-├── Common/                          # ApiError, exceptions, quarter helper
-├── Controllers/                     # Auth, Contributions V1/V2, Reviews, Demo
-├── Data/PortalRepository.cs         # MySQL tables, seed data, CRUD (MySqlConnector)
-├── Debugging/DebugPlayground.cs     # the debugging lesson
-├── Filters/                         # IExceptionHandler, logging, HTTP cache
-├── Models/                          # entities, request models, enums
-├── OpenApi/                         # Bearer security scheme transformer
-└── Security/                        # JWT issue, password hashing
+├── Startup.cs                      # single bootstrap: seed → JWT → Web API
+├── App_Start/
+│   ├── WebApiConfig.cs             # routes, JSON, CORS, filters, versioning
+│   └── SwaggerConfig.cs            # Swagger 2.0 docs + UI + Bearer filter
+├── Properties/AssemblyInfo.cs      # [assembly: OwinStartup(...)] discovery
+├── Web.config                      # connection string, IIS handlers, redirects
+├── launchSettings.json             # IIS Express pins http://localhost:52341
+├── AppraisalPortal.Api.csproj      # net48, Web API 2 packages, ref assemblies
+├── Caching/CacheService.cs         # System.Runtime.Caching cache-aside
+├── Common/                         # ApiError, exceptions, versioning, quarter helper
+├── Controllers/                    # Auth, Contributions V1/V2, Reviews, Demo, Docs
+├── Data/PortalRepository.cs        # MySQL tables, seed data, CRUD (MySqlConnector)
+├── Debugging/DebugPlayground.cs    # the debugging lesson
+├── Filters/                        # exception, validation, HTTP cache, logging
+├── Models/                         # entities, request models, enums
+└── Security/                       # classic JWT issue, password hashing
 ```

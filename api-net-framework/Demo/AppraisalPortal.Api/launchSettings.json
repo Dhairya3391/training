@@ -1,0 +1,17 @@
+{
+  "profiles": {
+    "IIS Express": {
+      "commandName": "IISExpress",
+      "launchBrowser": true,
+      "launchUrl": "swagger",
+      "iisSettings": {
+        "iisExpress": {
+          "applicationUrl": "http://localhost:52341/",
+          "sslPort": 0
+        },
+        "windowsAuthentication": false,
+        "anonymousAuthentication": true
+      }
+    }
+  }
+}

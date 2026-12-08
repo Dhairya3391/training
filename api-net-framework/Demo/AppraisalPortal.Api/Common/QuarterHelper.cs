@@ -1,7 +1,13 @@
-namespace AppraisalPortal.Api;
+using System;
 
-/// <summary>Pure helper: map a work date to a quarter label like "Q2".</summary>
-public static class QuarterHelper
+namespace AppraisalPortal.Api
 {
-    public static string ToQuarter(DateTime workDate) => $"Q{((workDate.Month - 1) / 3) + 1}";
+    /// <summary>Pure helper: map a work date to a quarter label like "Q2".</summary>
+    public static class QuarterHelper
+    {
+        public static string ToQuarter(DateTime workDate)
+        {
+            return "Q" + (((workDate.Month - 1) / 3) + 1);
+        }
+    }
 }

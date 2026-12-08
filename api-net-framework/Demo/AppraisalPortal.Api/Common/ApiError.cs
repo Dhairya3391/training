@@ -1,9 +1,10 @@
-namespace AppraisalPortal.Api;
-
-/// <summary>Standard error body returned by the exception handler and model validation.</summary>
-public class ApiError
+namespace AppraisalPortal.Api
 {
-    public required string Error { get; init; }
-    public required string Message { get; init; }
-    public required string TraceId { get; init; }
+    /// <summary>Standard error body returned by the exception filter and model validation.</summary>
+    public class ApiError
+    {
+        public string Error { get; set; }
+        public string Message { get; set; }
+        public string TraceId { get; set; }
+    }
 }

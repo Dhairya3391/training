@@ -1,7 +1,7 @@
-# Basic API (.NET 10) — Training TODO
+# Basic API (.NET Framework 4.8) — Training TODO
 
 Module focus: the API layer for the portal — debugging, JWT/CORS security,
-exception handling, caching, versioning, OpenAPI/Scalar docs, and Postman testing.
+exception handling, caching, versioning, Swagger/Swagger UI docs, and Postman testing.
 
 Tick boxes **day by day** as you finish. The final section links the module to the
 portal project. Hours are from the Training Sheet (WH totals, ~34).
@@ -10,15 +10,15 @@ portal project. Hours are from the Training Sheet (WH totals, ~34).
 
 | Days | Focus |
 | ------ | ------- |
-| 1–2 | Debugging in Visual Studio / VS Code (5 WH) |
+| 1–2 | Debugging in Visual Studio / IIS Express (5 WH) |
 | 3 | Security — CORS & Auth (JWT) (5 WH) + Exception Handling (3 WH) |
 | 4 | Caching (4 WH) + Versioning |
-| 5 | OpenAPI/Scalar (2 WH) + Postman (3 WH) |
+| 5 | Swagger/Swagger UI (2 WH) + Postman (3 WH) |
 | 6 | TEST — complete demo with the Postman collection (12 WH) |
 
 ## Topics
 
-### 1. Debugging in Visual Studio / VS Code (5 WH)
+### 1. Debugging in Visual Studio (5 WH)
 
 - [x] Introduction
 - [x] Debug points
@@ -33,40 +33,40 @@ portal project. Hours are from the Training Sheet (WH totals, ~34).
 
 - [x] Local database + least-privilege user (`Demo/db/setup-mysql.sql`)
 - [x] `PortalRepository` using `MySqlConnector`
-- [x] Tables auto-created and seeded on startup
+- [x] Tables auto-created and seeded from `Startup.Configuration`
 - [x] Contributions, users and reviews persisted across restarts
 
 ### 2. Security (5 WH + 3 WH)
 
-- [x] CORS — default policy + named `DemoCors` policy
-- [x] Authentication — JWT issue and validation
+- [x] CORS — Web API default policy + GET-only `[EnableCors]` override
+- [x] Authentication — JWT issue and OWIN validation
 - [x] Authorization — built-in `[Authorize(Roles = "...")]`
-- [x] Exception handling — `IExceptionHandler` + `AddProblemDetails`
+- [x] Exception handling — `ExceptionFilterAttribute` + `IncludeErrorDetailPolicy.Never`
 - [x] Standard error body `{ error, message, traceId }`
-- [x] Model validation via `[ApiController]` + data annotations
+- [x] Model validation via `ModelValidationFilter` + data annotations
 
 ### 3. Caching (4 WH)
 
 - [x] HTTP caching — `[HttpCache]`, ETag, `If-None-Match` → 304
-- [x] Server-side caching — `CacheService` over `IMemoryCache` (no Redis)
+- [x] Server-side caching — `CacheService` over `System.Runtime.Caching.MemoryCache`
 - [x] Cache-aside with `X-Cache: HIT|MISS` diagnostics
 
 ### 4. Versioning
 
 - [x] Versioning techniques — URL / query / header / media type
-- [x] `Asp.Versioning` with `UrlSegmentApiVersionReader`
-- [x] `[ApiVersion]` + `api/v{version:apiVersion}` route constraint
+- [x] Literal `v1`/`v2` prefixes + `ApiVersionMessageHandler`
+- [x] `[ApiVersion]` metadata + `api-supported-versions` response header
 - [x] V1 vs V2 breaking response shape
-- [x] `api-supported-versions` response header
-- [x] Per-version OpenAPI documents
+- [x] Unsupported V3 → 404
+- [x] Per-version Swagger documents
 
-### 5. Tools — OpenAPI and Scalar (2 WH)
+### 5. Tools — Swagger and Swagger UI (2 WH)
 
-- [x] Built-in `Microsoft.AspNetCore.OpenApi` (OpenAPI 3.1)
-- [x] `Asp.Versioning.OpenApi` per-version documents
-- [x] Bearer security scheme in the documents
-- [x] Scalar UI at `/scalar/`
-- [x] Legacy `/swagger.html` and `/swagger/docs/{version}` redirects
+- [x] Swashbuckle 5.x (Swagger 2.0)
+- [x] `MultipleApiVersions` per-version documents
+- [x] Bearer apiKey scheme + operation filter
+- [x] Swagger UI at `/swagger/ui/index` (`/swagger` redirects)
+- [x] `ApiKey`/doc redirects from the old links
 
 ### 6. Tools — Postman (3 WH)
 
@@ -74,7 +74,7 @@ portal project. Hours are from the Training Sheet (WH totals, ~34).
 - [x] Schema 3.0 YAML collection with saved examples
 - [x] Environment and globals
 - [x] Runnable Local View flow (login → create → update → 403 → delete)
-- [x] Static OpenAPI snapshots under `postman/specs/`
+- [x] Static Swagger 2.0 snapshots under `postman/specs/`
 - [x] CSV/JSON data files for `-d` iteration runs
 - [x] Workspace, API and runbook documents
 - [x] Lint-clean collection (`postman collection lint`)
@@ -91,16 +91,18 @@ portal project. Hours are from the Training Sheet (WH totals, ~34).
 
 - [x] Contributions API — `/api/v1/contributions` (plural, versioned) —
       POST/GET/PUT/DELETE contributions (developer, type, effort, date, evidence)
-- [x] Reviews API — `/api/v1/reviews` submit + list
+- [x] Reviews API — `/api/v1/reviews`, submit + list
 - [x] JWT auth — login endpoint + `[Authorize]` on protected routes
 - [x] Role-aware access (Jr/Sr/TL/PL/Architect)
 - [x] CORS enabled for the frontend origin
-- [x] OpenAPI/Scalar + Postman assets for all endpoints
+- [x] Swagger 2.0 + Swagger UI + Postman assets for all endpoints
 
 ## Module status
 
-- Demo app: `Demo/AppraisalPortal.Api/` — **ASP.NET Core, net10.0**, builds clean
-  (0 warnings / 0 errors).
+- Demo app: `Demo/AppraisalPortal.Api/` — **ASP.NET Web API 2, net48**, builds clean
+  (0 warnings / 0 errors) with `dotnet build` on macOS via reference assemblies.
+  Running the app requires Windows + IIS Express (or Mono).
+- Bootstrap: `Startup.cs` is the single entry point — no `Global.asax`,
+  no `Program.cs`.
 - Guide: `guide.md`. Complete demo checklist: `TEST.md`. Design notes: `NOTES.md`.
 - Postman: `postman/` — start with `postman/README.md`.
-- All changes are uncommitted on the working branch.

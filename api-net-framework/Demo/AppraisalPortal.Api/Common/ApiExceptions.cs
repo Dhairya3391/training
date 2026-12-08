@@ -1,17 +1,33 @@
-namespace AppraisalPortal.Api;
+using System;
+using System.Net;
 
-/// <summary>Base API exception carrying an error code and HTTP status code.</summary>
-public class ApiException(string error, string message, int statusCode) : Exception(message)
+namespace AppraisalPortal.Api
 {
-    public string Error { get; } = error;
-    public int StatusCode { get; } = statusCode;
+    /// <summary>Base API exception carrying an error code and HTTP status code.</summary>
+    public class ApiException : Exception
+    {
+        public string Error { get; private set; }
+        public int StatusCode { get; private set; }
+
+        public ApiException(string error, string message, int statusCode) : base(message)
+        {
+            Error = error;
+            StatusCode = statusCode;
+        }
+    }
+
+    public class NotFoundException : ApiException
+    {
+        public NotFoundException(string message) : base("not_found", message, (int)HttpStatusCode.NotFound) { }
+    }
+
+    public class ValidationException : ApiException
+    {
+        public ValidationException(string message) : base("validation_failed", message, (int)HttpStatusCode.BadRequest) { }
+    }
+
+    public class ForbiddenException : ApiException
+    {
+        public ForbiddenException(string message) : base("forbidden", message, (int)HttpStatusCode.Forbidden) { }
+    }
 }
-
-public class NotFoundException(string message)
-    : ApiException("not_found", message, StatusCodes.Status404NotFound);
-
-public class ValidationException(string message)
-    : ApiException("validation_failed", message, StatusCodes.Status400BadRequest);
-
-public class ForbiddenException(string message)
-    : ApiException("forbidden", message, StatusCodes.Status403Forbidden);

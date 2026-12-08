@@ -9,15 +9,7 @@ request:
 response:
   statusCode: 401
   statusText: Unauthorized
-  headers:
-  - key: Content-Type
-    value: application/problem+json; charset=utf-8
+  headers: []
   body:
-    type: json
-    content: |-
-      {
-        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.2",
-        "title": "Unauthorized",
-        "status": 401,
-        "traceId": "00-eb7010ed05cd37f870a62b09f5fa8d48-f70ebd35f8a64edc-00"
-      }
+    type: text
+    content: ''

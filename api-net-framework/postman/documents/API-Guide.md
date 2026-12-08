@@ -1,8 +1,8 @@
 # Appraisal Portal API — endpoint guide
 
 Base URL: `http://localhost:52341`
-Framework: ASP.NET Core on **.NET 10** (controller-based Web API)
-Docs: `/openapi/v1.json`, `/openapi/v2.json`, Scalar at `/scalar/`
+Framework: ASP.NET Web API 2 on **.NET Framework 4.8** (IIS Express + OWIN)
+Docs: `/swagger/docs/v1`, `/swagger/docs/v2`, Swagger UI at `/swagger/ui/index`
 
 ## Seeded users
 
@@ -35,10 +35,11 @@ The create/update/delete role lists still name `Architect`.
 Send the token as `Authorization: Bearer <jwt>`. JWT details:
 
 - HMAC-SHA256, issuer `AppraisalPortal`, audience `AppraisalPortal.Client`.
-- Claims: `sub`, `employeeId`, `displayName`, `role`. `MapInboundClaims = false`,
-  so the short claim names survive validation.
+- Claims: `sub`, `employeeId`, `displayName`, `role`. The inbound claim map is cleared
+  (`JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear()`), so the short claim
+  names survive validation.
 - 2-hour expiry, 5-minute clock skew.
-- Wrong credentials return **401** with a `application/problem+json` body and no token.
+- Wrong credentials return an empty **401** with no token.
 - Missing/invalid token on a protected route returns **401** with
   `WWW-Authenticate: Bearer` (and `error="invalid_token"` for a bad signature).
 
@@ -59,7 +60,7 @@ Send the token as `Authorization: Bearer <jwt>`. JWT details:
 | POST | `/api/v1/contributions` | Jr, Sr, TL, PL, Architect | 201 | `Location: /api/v1/contributions/{id}`. Quarter is derived from `workDate`. |
 | PUT | `/api/v1/contributions/{id:int}` | Sr, TL, PL, Architect | 200 | Jr → **403**. 404 when missing. |
 | DELETE | `/api/v1/contributions/{id:int}` | TL, PL, Architect | 204 | Jr/Sr → **403**. Unknown id still 204. |
-| GET | `/api/v1/contributions/summary` | any authenticated | 200 | Cache-aside (`IMemoryCache`, 15 s). `X-Cache: MISS|HIT`, `X-Cache-Store: memory`, `ETag`. |
+| GET | `/api/v1/contributions/summary` | any authenticated | 200 | Cache-aside (`System.Runtime.Caching.MemoryCache`, 15 s). `X-Cache: MISS|HIT`, `X-Cache-Store: memory`, `ETag`. |
 
 Create/update payload:
 
@@ -119,7 +120,7 @@ Review payload:
 | GET | `/api/v1/demo/error/not-found` | anonymous | 404 | Throws `NotFoundException`. |
 | GET | `/api/v1/demo/error/validation` | anonymous | 400 | Throws `ValidationException`. |
 | GET | `/api/v1/demo/error/server` | anonymous | 500 | Throws an unhandled exception; no stack trace leaks. |
-| GET | `/api/v1/demo/cors` | anonymous | 200 | Named `DemoCors` policy; allows `http://localhost:3000`. |
+| GET | `/api/v1/demo/cors` | anonymous | 200 | GET-only `[EnableCors]` override; allows `http://localhost:3000`. |
 | GET | `/api/v1/demo/cache` | anonymous | 200 | Fixed-key cache-aside, 30 s TTL, `X-Cache` headers. |
 | GET | `/api/v1/demo/debug` | anonymous | 200 | `{ build, steps, contribution }` for the debugging lesson. |
 
@@ -127,11 +128,11 @@ Review payload:
 
 | Method | Route | Purpose |
 | --- | --- | --- |
-| GET | `/openapi/v1.json` | OpenAPI 3.1 document for API version 1.0. |
-| GET | `/openapi/v2.json` | OpenAPI 3.1 document for API version 2.0. |
-| GET | `/scalar/` | Scalar interactive reference (all versions in one dropdown). |
-| GET | `/swagger.html` | 302 → `/scalar`. Legacy link kept for old notes. |
-| GET | `/swagger/docs/{version}` | 302 → `/openapi/{version}.json`. Legacy link kept. |
+| GET | `/swagger/docs/v1` | Swagger 2.0 document for API version 1.0. |
+| GET | `/swagger/docs/v2` | Swagger 2.0 document for API version 2.0. |
+| GET | `/swagger` | 302 → `/swagger/ui/index` (Swagger UI). |
+| GET | `/swagger/ui/index` | Swagger UI; version dropdown enabled. |
+| GET | `/swagger.html` | 302 → `/swagger/ui/index`. Legacy link kept for old notes. |
 
 ## Error contract
 
@@ -149,63 +150,49 @@ Application errors use:
 | --- | --- | --- |
 | `not_found` | 404 | `NotFoundException` |
 | `validation_failed` | 400 | `ValidationException`, model validation, invalid review rating |
-| `forbidden` | 403 | `ForbiddenException` (kept for parity; role checks use ASP.NET Core authorization) |
+| `forbidden` | 403 | `ForbiddenException` (kept for parity; role checks use Web API `[Authorize]`) |
 | `server_error` | 500 | Any unhandled exception |
 
 Framework-level responses are different on purpose:
 
 - Unknown route → **404** with an empty body.
 - Unsupported version (`/api/v3/contributions`) → **404** (no matching route).
-- Wrong login → **401** `application/problem+json` from `Unauthorized()`.
-- Auth middleware 401 → empty body plus `WWW-Authenticate`.
-- Auth middleware 403 → empty body.
+- Wrong login → **401** with an empty body (`Unauthorized()` in Web API 2).
+- OWIN JWT 401 → empty body plus `WWW-Authenticate: Bearer`.
+- Web API 403 → empty body.
 
 ## Versioning
 
-Versioning uses `Asp.Versioning`:
+`Asp.Versioning` has no .NET Framework package, so this module uses a small
+equivalent: a literal version segment in each `[RoutePrefix]`, an `[ApiVersion]`
+attribute as controller metadata, and a `DelegatingHandler`:
 
 ```csharp
-builder.Services
-    .AddApiVersioning(options =>
-    {
-        options.DefaultApiVersion = new ApiVersion(1, 0);
-        options.AssumeDefaultVersionWhenUnspecified = true;
-        options.ReportApiVersions = true;
-        options.ApiVersionReader = new UrlSegmentApiVersionReader();
-    })
-    .AddMvc()
-    .AddApiExplorer(options =>
-    {
-        options.GroupNameFormat = "'v'VVV";
-        options.SubstituteApiVersionInUrl = true;
-    })
-    .AddOpenApi(...);
-```
+// App_Start/WebApiConfig.cs
+config.MessageHandlers.Add(new ApiVersionMessageHandler());
 
-Controllers declare the implemented version, and the route uses the constraint
-instead of a hard-coded segment:
-
-```csharp
+// Controller
 [ApiVersion("1.0")]
-[Route("api/v{version:apiVersion}/contributions")]
+[RoutePrefix("api/v1/contributions")]
 ```
 
-`ReportApiVersions = true` adds `api-supported-versions` to responses.
+`ApiVersionMessageHandler` rejects unsupported versions and adds
+`api-supported-versions` to every response.
 
-Alternative readers (documented in `Program.cs` so the trade-off is visible):
+Alternative readers (documented as comments in `App_Start/WebApiConfig.cs`):
 
-| Style | Reader | Request shape |
-| --- | --- | --- |
-| URL segment (used) | `UrlSegmentApiVersionReader` | `/api/v2/contributions` |
-| Query string | `QueryStringApiVersionReader` | `/api/contributions?api-version=2.0` |
-| Header | `HeaderApiVersionReader` | `X-Api-Version: 2.0` |
-| Media type | `MediaTypeApiVersionReader` | `Accept: application/json;v=2.0` |
-| Combined | `ApiVersionReader.Combine(...)` | any of the above |
+| Style | Request shape |
+| --- | --- |
+| URL segment (used) | `/api/v2/contributions` |
+| Query string | `/api/contributions?api-version=2.0` |
+| Header | `X-Api-Version: 2.0` |
+| Media type | `Accept: application/json;v=2.0` |
+| Combined | any of the above |
 
 ## Data store — MySQL
 
 - `PortalRepository` uses **MySqlConnector** and the `AppraisalPortal` connection
-  string from `appsettings.json`.
+  string from `Web.config`.
 - On startup it creates `portal_users`, `portal_contributions` and `portal_reviews`
   if missing, then seeds four users and two contributions.
 - Reads/writes are async (`OpenAsync`, `ExecuteReaderAsync`, `ExecuteNonQueryAsync`);
@@ -216,41 +203,39 @@ Alternative readers (documented in `Program.cs` so the trade-off is visible):
 
 ## Caching
 
-- **HTTP cache**: `[HttpCache(DurationSeconds = 30)]` is an `IAsyncResultFilter`.
+- **HTTP cache**: `[HttpCache(DurationSeconds = 30)]` is an `ActionFilterAttribute`.
   It sets `Cache-Control: public, max-age=30` and a deterministic `ETag` derived from
   the request path + query. A matching `If-None-Match` (quoted or bare) returns
   **304** with no body.
   This is a teaching ETag: it is stable per URL, not a hash of the response body, so
   edits to the data do not change it.
 - **Server cache**: `CacheService.GetOrAdd/GetOrAddAsync(key, ttl, factory)` wraps
-  `IMemoryCache` (cache-aside). Responses expose `X-Cache: MISS|HIT` and
+  `System.Runtime.Caching.MemoryCache` (cache-aside). Responses expose `X-Cache: MISS|HIT` and
   `X-Cache-Store: memory`.
   TTLs: 15 s for the summary endpoint, 30 s for `/api/v1/demo/cache`.
 
 ## CORS
 
 - Default policy allows origin `http://localhost:3000`, any header, any method.
-- Named policy `DemoCors` allows the same origin with `GET` only.
-- Allowed preflight → **204** with `Access-Control-Allow-Origin` and
+- A GET-only `[EnableCors]` override applies to `/api/v1/demo/cors`.
+- Allowed preflight → **200/204** with `Access-Control-Allow-Origin` and
   `Access-Control-Allow-Methods`.
-- Disallowed origin preflight → **204** with no allow headers (browser blocks it).
+- Disallowed origin preflight → **200/204** with no allow headers (browser blocks it).
 - `POST`/`PUT`/`DELETE` from a browser will trigger a preflight; run the app over
   the same origin or add your frontend origin to the policy.
 
-## OpenAPI and Scalar
+## Swagger 2.0 and Swagger UI
 
-`Microsoft.AspNetCore.OpenApi` generates the documents, `Asp.Versioning.OpenApi`
-splits them per version, and `Scalar.AspNetCore` renders them. The
-`BearerSecuritySchemeTransformer` adds the `Bearer` security scheme to every document
-and marks non-`[AllowAnonymous]` operations as requiring it, so Scalar's **Authorize**
-button works without hand-editing JSON.
+Swashbuckle 5.x generates Swagger 2.0 documents from Web API 2 controllers.
+`SwaggerConfig.MultipleApiVersions` splits them per version, and the bundled Swagger UI
+is served at `/swagger/ui/index`. `BearerSecurityOperationFilter` adds the `Bearer`
+apiKey scheme to protected operations, so Swagger UI's **Authorize** button works
+without hand-editing JSON.
 
 ## Running the API
 
-```bash
-dotnet build api-net-framework/Demo/AppraisalPortal.Api/AppraisalPortal.Api.csproj
-dotnet run --project api-net-framework/Demo/AppraisalPortal.Api
-```
-
-The host pins `http://localhost:52341` in `Program.cs` (`UseUrls`). Change that line or
-pass `--urls` if the port is taken.
+Open the project in Visual Studio 2022 (Windows) and press **F5** for IIS Express;
+`Startup.cs` is the single bootstrap class (no `Global.asax`). The port is pinned to
+`http://localhost:52341` in `launchSettings.json` — change
+`iisSettings.iisExpress.applicationUrl` if it is taken. The dotnet CLI can build on
+any OS but cannot host a .NET Framework web app; see `guide.md` for commands.

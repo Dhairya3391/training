@@ -6,29 +6,18 @@ returned.
 
 ## Pre-flight
 
-1. Ensure local MySQL is running and the demo database exists (once):
-   ```bash
-   mysql -h 127.0.0.1 -P 3306 -u root -p \
-     < api-net-framework/Demo/db/setup-mysql.sql
-   ```
-   The API creates/seeds `portal_users`, `portal_contributions` and `portal_reviews`
-   on startup.
-2. Restore and build:
-   ```bash
-   dotnet build api-net-framework/Demo/AppraisalPortal.Api/AppraisalPortal.Api.csproj
-   ```
-   Expect **0 warnings, 0 errors**.
-3. Start the API:
-   ```bash
-   dotnet run --project api-net-framework/Demo/AppraisalPortal.Api
-   ```
-4. Confirm it is up:
-   ```bash
-   curl -s http://localhost:52341/api/v1/demo/ping
-   ```
-   Expect `{"message":"pong","build":"DEBUG","time":"…"}`.
-5. Open the docs in a browser: <http://localhost:52341/scalar/>.
-6. In Postman, select the **Appraisal Portal API - Local** environment.
+1. Create the demo database/user and build the project as described in `guide.md`
+   (§Local database and the build snippet at the top). Expect **0 warnings,
+   0 errors**; the API creates/seeds `portal_users`, `portal_contributions` and
+   `portal_reviews` on startup.
+2. Start the API: open `Demo/AppraisalPortal.Api` in Visual Studio 2022 (Windows)
+   and press **F5** for IIS Express. `launchSettings.json` pins
+   `http://localhost:52341`. `Startup.cs` is the single bootstrap class (no
+   `Global.asax`); `dotnet run` cannot host a .NET Framework web app.
+3. Confirm it is up with `curl -s http://localhost:52341/api/v1/demo/ping` — expect
+   `{"message":"pong","build":"DEBUG","time":"…"}`.
+4. Open the docs in a browser: <http://localhost:52341/swagger/ui/index>.
+5. In Postman, select the **Appraisal Portal API - Local** environment.
 
 ## Run it
 
@@ -46,7 +35,7 @@ Expected summary:
 | requests | 46 |
 | test-scripts | 46 |
 | prerequest-scripts | 46 |
-| assertions | 98 |
+| assertions | 100 |
 | failures | 0 |
 
 > The assertion count can grow when tests are added. The hard requirement is
@@ -72,7 +61,7 @@ Expected summary:
 | 07 | No token | 401 + `WWW-Authenticate: Bearer` | Middleware rejects before the controller. |
 | 08 | Invalid token | 401 + `error="invalid_token"` | Signature is validated, not just presence. |
 | 09 | With token | 200, JSON, `api-supported-versions: 1.0, 2.0`, saves `etag` | Authenticated path and version advertisement. |
-| 10 | Error – Not Found | 404 `not_found` | `IExceptionHandler` maps the exception. |
+| 10 | Error – Not Found | 404 `not_found` | `ApiExceptionFilter` maps the exception. |
 | 11 | Error – Validation | 400 `validation_failed` | Same error shape. |
 | 12 | Error – Server | 500 `server_error` | No stack trace in the body. |
 | 13 | Unknown Route | 404, empty body | Framework 404 differs from the app contract. |
@@ -89,7 +78,7 @@ Expected summary:
 | 19 | List with ETag | 200, `ETag`, `Cache-Control: max-age=30`, saves `etag` | HTTP cache metadata. |
 | 20 | Conditional GET | 304, empty body | Replays `If-None-Match`. |
 | 21 | Summary first call | 200, `X-Cache: MISS|HIT`, `X-Cache-Store: memory` | Cache-aside. |
-| 22 | Summary repeat | 200, `X-Cache: HIT` | Served from `IMemoryCache`. |
+| 22 | Summary repeat | 200, `X-Cache: HIT` | Served from `System.Runtime.Caching.MemoryCache`. |
 | 23 | CORS allowed preflight | 204 + allow-origin/methods | Browser preflight succeeds. |
 | 24 | CORS actual GET | 200 + allow-origin | Named policy on the action. |
 | 25 | CORS disallowed preflight | 204, no allow-origin | Browser would block it. |
@@ -125,9 +114,9 @@ Expected summary:
 
 | # | Request | Expect | What to say |
 | --- | --- | --- | --- |
-| 43 | OpenAPI v1 | 200, OpenAPI 3.1, version 1.0, Bearer scheme | Built-in OpenAPI + versioning. |
-| 44 | OpenAPI v2 | 200, version 2.0, no V1 paths | One document per version. |
-| 45 | Scalar UI | 200 HTML | Interactive reference. |
+| 43 | Swagger v1 | 200, Swagger 2.0, version `v1`, Bearer apiKey scheme | Swashbuckle 5.x. |
+| 44 | Swagger v2 | 200, version `v2`, no V1 paths | One document per version. |
+| 45 | Swagger UI | 200 HTML | `/swagger` → `/swagger/ui/index`. |
 
 ### 7. Data Driven (46)
 
@@ -149,7 +138,7 @@ Expected: **4 iterations, 184 requests, 0 failures**. The four CSV rows drive re
 
 ## Manual checks the collection cannot do
 
-1. **Scalar Authorize** — open `/scalar/`, click Authorize, paste a JWT from request 01,
+1. **Swagger Authorize** — open `/swagger/ui/index` (select the v1 document), click Authorize, paste a JWT from request 01,
    call `GET /api/v1/contributions`. Expect 200.
 2. **Debugger** — set a breakpoint in `DebugPlayground.Snapshot`, call request 16, step
    through the loop, inspect `Contribution` via `[DebuggerDisplay]`.
@@ -167,4 +156,4 @@ Expected: **4 iterations, 184 requests, 0 failures**. The four CSV rows drive re
 | 401 on every request | Run the `Auth` folder first; tokens live in the environment. |
 | Cache repeat is MISS | Wait >30 s between requests, or rerun immediately. |
 | Update/delete 404 | Another run already deleted `contributionId`; delete the environment override or rerun from the start. |
-| Port 52341 busy | Stop the other process or change `UseUrls` in `Program.cs`. |
+| Port 52341 busy | Stop the other process or change `iisSettings.iisExpress.applicationUrl` in `launchSettings.json`. |

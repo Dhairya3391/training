@@ -1,9 +1,9 @@
 $kind: http-request
-name: 25 CORS Preflight - Disallowed Origin (expect 204, no allow)
+name: 25 CORS Preflight - Disallowed Origin (expect 200/204, no allow)
 method: OPTIONS
 url: '{{baseUrl}}/api/v1/contributions'
 order: 1600
-description: An origin outside the allow-list gets the middleware's empty 204 but **no** `Access-Control-Allow-Origin`, so the browser blocks it.
+description: An origin outside the allow-list gets an empty 200/204 but **no** `Access-Control-Allow-Origin`, so the browser blocks it.
 headers:
 - key: Origin
   value: http://evil.example
@@ -13,8 +13,8 @@ scripts:
 - type: afterResponse
   language: text/javascript
   code: |-
-    pm.test("Disallowed preflight returns 204", function () {
-        pm.response.to.have.status(204);
+    pm.test("Disallowed preflight returns 200 or 204", function () {
+        pm.expect([200, 204]).to.include(pm.response.code);
     });
     pm.test("No Allow-Origin header", function () {
         pm.expect(pm.response.headers.has("Access-Control-Allow-Origin")).to.be.false;

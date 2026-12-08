@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "appraisal-portal-api-2026",
     "name": "Appraisal Portal API",
-    "description": "Training demo collection for the ASP.NET Core (.NET 10) Web API. Covers JWT auth, role-based authorization, contributions CRUD, HTTP cache (ETag/304), server cache, the error contract, API versioning, CORS, debugging, OpenAPI and Scalar. See `postman/README.md` for the run order.",
+    "description": "Training demo collection for the ASP.NET Web API 2 (.NET Framework 4.8) API. Covers JWT auth, role-based authorization, contributions CRUD, HTTP cache (ETag/304), server cache, the error contract, API versioning, CORS, debugging, Swagger 2.0 and Swagger UI. See `postman/README.md` for the run order.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
@@ -358,16 +358,16 @@
                   "    pm.response.to.have.status(401);",
                   "});",
                   "pm.test(\"No token is returned\", function () {",
-                  "    pm.expect(pm.response.json()).to.not.have.property(\"token\");",
+                  "    pm.expect(pm.response.text() || \"\").to.not.include(\"token\");",
                   "});",
-                  "pm.test(\"Body is a ProblemDetails document\", function () {",
-                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
-                  "    pm.expect(pm.response.json().status).to.eql(401);",
+                  "pm.test(\"Framework 401 has no ProblemDetails body\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.not.include(\"application/problem+json\");",
                   "});"
                 ]
               }
             }
-          ]
+          ],
+          "description": "Wrong password is 401 with no token and no ProblemDetails body (Web API 2 returns an empty 401)."
         }
       ]
     },
@@ -1068,7 +1068,7 @@
           ]
         },
         {
-          "name": "23 CORS Preflight - Allowed Origin (expect 204)",
+          "name": "23 CORS Preflight - Allowed Origin (expect 200/204)",
           "request": {
             "method": "OPTIONS",
             "header": [
@@ -1092,7 +1092,7 @@
                 "contributions"
               ]
             },
-            "description": "Browser preflight for the allowed frontend origin. ASP.NET Core answers **204** with the CORS headers."
+            "description": "Browser preflight for the allowed frontend origin. Web API 2 CORS answers with the allow headers (200 or 204)."
           },
           "event": [
             {
@@ -1100,8 +1100,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Allowed preflight returns 204\", function () {",
-                  "    pm.response.to.have.status(204);",
+                  "pm.test(\"Allowed preflight returns 200 or 204\", function () {",
+                  "    pm.expect([200, 204]).to.include(pm.response.code);",
                   "});",
                   "pm.test(\"Allow-Origin echoes localhost:3000\", function () {",
                   "    pm.expect(pm.response.headers.get(\"Access-Control-Allow-Origin\")).to.eql(\"http://localhost:3000\");",
@@ -1112,7 +1112,8 @@
                 ]
               }
             }
-          ]
+          ],
+          "description": "Browser preflight for the allowed origin. Web API 2 CORS answers with the allow headers (200 or 204)."
         },
         {
           "name": "24 CORS Actual GET - Allowed Origin (expect 200)",
@@ -1156,7 +1157,7 @@
           ]
         },
         {
-          "name": "25 CORS Preflight - Disallowed Origin (expect 204, no allow)",
+          "name": "25 CORS Preflight - Disallowed Origin (expect 200/204, no allow)",
           "request": {
             "method": "OPTIONS",
             "header": [
@@ -1188,8 +1189,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Disallowed preflight returns 204\", function () {",
-                  "    pm.response.to.have.status(204);",
+                  "pm.test(\"Disallowed preflight returns 200 or 204\", function () {",
+                  "    pm.expect([200, 204]).to.include(pm.response.code);",
                   "});",
                   "pm.test(\"No Allow-Origin header\", function () {",
                   "    pm.expect(pm.response.headers.has(\"Access-Control-Allow-Origin\")).to.be.false;",
@@ -2010,24 +2011,25 @@
     },
     {
       "name": "Docs",
-      "description": "Live OpenAPI documents and the Scalar reference UI.",
+      "description": "Swagger 2.0 documents and the Swagger UI from Swashbuckle.",
       "item": [
         {
-          "name": "43 Docs - OpenAPI v1 (expect 200 JSON)",
+          "name": "43 Docs - Swagger v1 (expect 200 JSON)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/openapi/v1.json",
+              "raw": "{{baseUrl}}/swagger/docs/v1",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "openapi",
-                "v1.json"
+                "swagger",
+                "docs",
+                "v1"
               ]
             },
-            "description": "Built-in .NET 10 OpenAPI document for API version 1.0, generated by `Microsoft.AspNetCore.OpenApi` + `Asp.Versioning.OpenApi`."
+            "description": "Swashbuckle 5.x Swagger 2.0 document for API version 1.0 at /swagger/docs/v1."
           },
           "event": [
             {
@@ -2035,39 +2037,46 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"OpenAPI v1 returns 200\", function () {",
+                  "pm.test(\"Swagger v1 returns 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"Document is OpenAPI 3.1\", function () {",
-                  "    pm.expect(pm.response.json().openapi).to.match(/^3\\.1/);",
+                  "pm.test(\"Document is Swagger 2.0\", function () {",
+                  "    pm.expect(pm.response.json().swagger).to.eql(\"2.0\");",
                   "});",
-                  "pm.test(\"Document version is 1.0\", function () {",
-                  "    pm.expect(pm.response.json().info.version).to.eql(\"1.0\");",
+                  "pm.test(\"Document version is v1\", function () {",
+                  "    pm.expect(pm.response.json().info.version).to.eql(\"v1\");",
                   "});",
-                  "pm.test(\"Bearer scheme is documented\", function () {",
-                  "    pm.expect(pm.response.json().components.securitySchemes.Bearer.scheme).to.eql(\"bearer\");",
+                  "pm.test(\"Bearer apiKey scheme is documented\", function () {",
+                  "    pm.expect(pm.response.json().securityDefinitions.Bearer.type).to.eql(\"apiKey\");",
+                  "});",
+                  "pm.test(\"Only V1 paths are present\", function () {",
+                  "    var paths = Object.keys(pm.response.json().paths);",
+                  "    pm.expect(paths).to.include(\"/api/v1/contributions\");",
+                  "    pm.expect(paths).to.not.include(\"/api/v2/contributions\");",
                   "});"
                 ]
               }
             }
-          ]
+          ],
+          "description": "Swashbuckle 5.x Swagger 2.0 document for API version 1.0 at /swagger/docs/v1."
         },
         {
-          "name": "44 Docs - OpenAPI v2 (expect 200 JSON)",
+          "name": "44 Docs - Swagger v2 (expect 200 JSON)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/openapi/v2.json",
+              "raw": "{{baseUrl}}/swagger/docs/v2",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "openapi",
-                "v2.json"
+                "swagger",
+                "docs",
+                "v2"
               ]
             },
-            "description": "Per-version document produced by `.WithDocumentPerVersion()`."
+            "description": "Swashbuckle 5.x Swagger 2.0 document for API version 2.0 at /swagger/docs/v2."
           },
           "event": [
             {
@@ -2075,35 +2084,41 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"OpenAPI v2 returns 200\", function () {",
+                  "pm.test(\"Swagger v2 returns 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"Document version is 2.0\", function () {",
-                  "    pm.expect(pm.response.json().info.version).to.eql(\"2.0\");",
+                  "pm.test(\"Document is Swagger 2.0\", function () {",
+                  "    pm.expect(pm.response.json().swagger).to.eql(\"2.0\");",
+                  "});",
+                  "pm.test(\"Document version is v2\", function () {",
+                  "    pm.expect(pm.response.json().info.version).to.eql(\"v2\");",
                   "});",
                   "pm.test(\"Only V2 paths are present\", function () {",
-                  "    pm.expect(Object.keys(pm.response.json().paths)).to.not.include(\"/api/v1/contributions\");",
+                  "    var paths = Object.keys(pm.response.json().paths);",
+                  "    pm.expect(paths).to.include(\"/api/v2/contributions\");",
+                  "    pm.expect(paths).to.not.include(\"/api/v1/contributions\");",
                   "});"
                 ]
               }
             }
-          ]
+          ],
+          "description": "Swashbuckle 5.x Swagger 2.0 document for API version 2.0 at /swagger/docs/v2."
         },
         {
-          "name": "45 Docs - Scalar UI (expect 200 HTML)",
+          "name": "45 Docs - Swagger UI (expect 200 HTML)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/scalar/",
+              "raw": "{{baseUrl}}/swagger",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "scalar"
+                "swagger"
               ]
             },
-            "description": "Scalar interactive reference. `/scalar` redirects here with a 302, so the collection calls the canonical URL directly."
+            "description": "Swashbuckle Swagger UI. /swagger redirects (302) to /swagger/ui/index; Postman follows the redirect."
           },
           "event": [
             {
@@ -2111,16 +2126,17 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Scalar UI returns 200\", function () {",
+                  "pm.test(\"Swagger UI returns 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"Scalar serves HTML\", function () {",
+                  "pm.test(\"Swagger UI serves HTML\", function () {",
                   "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/html\");",
                   "});"
                 ]
               }
             }
-          ]
+          ],
+          "description": "Swashbuckle Swagger UI. /swagger redirects (302) to /swagger/ui/index; Postman follows the redirect."
         }
       ]
     },

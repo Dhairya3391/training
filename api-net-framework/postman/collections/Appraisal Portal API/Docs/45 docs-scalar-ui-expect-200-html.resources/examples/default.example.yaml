@@ -1,7 +1,7 @@
 $kind: http-example
 name: 200 response
 request:
-  url: '{{baseUrl}}/scalar/'
+  url: '{{baseUrl}}/swagger'
   method: GET
   headers: []
 response:
@@ -12,4 +12,4 @@ response:
     value: text/html; charset=utf-8
   body:
     type: text
-    content: <!doctype html><html><head><title>Scalar API Reference</title></head><body></body></html>
+    content: <!doctype html><html><head><title>Swagger UI</title></head><body></body></html>

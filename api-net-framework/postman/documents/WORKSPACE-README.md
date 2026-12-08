@@ -30,7 +30,7 @@ postman/
 ├── globals/*.globals.yaml
 ├── flows/*.flow
 ├── documents/*.md
-├── specs/*.openapi.json
+├── specs/*.swagger.json
 └── data/*.csv|*.json
 ```
 

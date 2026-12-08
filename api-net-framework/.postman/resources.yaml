@@ -2,7 +2,9 @@ workspace:
   id: c2cf8bd2-3a18-4076-890a-0182b666772a
 localResources:
   specs:
-    - ../postman/specs/appraisal-portal-v1.openapi.json
+    - ../postman/specs/appraisal-portal-v1.swagger.json
+    - ../postman/specs/appraisal-portal-v2.swagger.json
 resourceNameMappings:
   specs:
-    - ../postman/specs/appraisal-portal-v1.openapi.json: appraisal-portal-v1.openapi.json
+    - ../postman/specs/appraisal-portal-v1.swagger.json: appraisal-portal-v1.swagger.json
+    - ../postman/specs/appraisal-portal-v2.swagger.json: appraisal-portal-v2.swagger.json
