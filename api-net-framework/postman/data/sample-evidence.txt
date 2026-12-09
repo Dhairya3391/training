@@ -1,0 +1,8 @@
+Appraisal portal evidence sample
+===============================
+
+Uploaded by the Postman file-upload request to exercise multipart handling,
+extension validation and the 3 MB size guard.
+
+Contribution: quarterly appraisal evidence
+Author: dhairya

@@ -1,0 +1,22 @@
+$kind: http-example
+name: 200 response
+request:
+  url: '{{baseUrl}}/api/contributions'
+  method: GET
+  headers:
+  - key: X-Api-Version
+    value: '1.0'
+  - key: Authorization
+    value: Bearer {{token}}
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+  - key: Content-Type
+    value: application/json; charset=utf-8
+  - key: api-supported-versions
+    value: 1.0, 2.0
+  body:
+    type: json
+    content: |-
+      []

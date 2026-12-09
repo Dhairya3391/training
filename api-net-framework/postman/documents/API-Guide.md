@@ -60,7 +60,7 @@ Send the token as `Authorization: Bearer <jwt>`. JWT details:
 | POST | `/api/v1/contributions` | Jr, Sr, TL, PL, Architect | 201 | `Location: /api/v1/contributions/{id}`. Quarter is derived from `workDate`. |
 | PUT | `/api/v1/contributions/{id:int}` | Sr, TL, PL, Architect | 200 | Jr → **403**. 404 when missing. |
 | DELETE | `/api/v1/contributions/{id:int}` | TL, PL, Architect | 204 | Jr/Sr → **403**. Unknown id still 204. |
-| GET | `/api/v1/contributions/summary` | any authenticated | 200 | Cache-aside (`System.Runtime.Caching.MemoryCache`, 15 s). `X-Cache: MISS|HIT`, `X-Cache-Store: memory`, `ETag`. |
+| GET | `/api/v1/contributions/summary` | any authenticated | 200 | Cache-aside (15 s). `X-Cache: MISS|HIT`, `X-Cache-Store: memory|redis`, `ETag`. |
 
 Create/update payload:
 
@@ -86,7 +86,17 @@ Failures return 400 with the standard error body.
 | GET | `/api/v2/contributions` | any authenticated | 200 | Page envelope: `{ data, page, pageSize, total, version: "v2" }`. Query `page` (default 1), `pageSize` (default 10). |
 
 V2 only has a read endpoint in this demo. It exists to show a breaking response-shape
-change selected by the URL version.
+change selected by the version.
+
+### Files
+
+| Method | Route | Auth / role | Success | Notes |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/files` | any authenticated | 201 | `multipart/form-data`, field `file`. Allowed `.pdf`, `.png`, `.jpg`, `.jpeg`, `.txt`; max 3 MB. Returns `{ id, fileName, sizeBytes, url }` + `Location`. |
+| GET | `/api/v1/files/{id}` | any authenticated | 200 | Streams the stored file as a download. Unknown/invalid id → 404 `not_found`. |
+
+The returned `url` is meant for `Contribution.evidenceLink`. Uploads live under
+`Demo/AppraisalPortal.Api/App_Data/uploads`; the GUID in the file name is the id.
 
 ### Reviews
 
@@ -156,7 +166,8 @@ Application errors use:
 Framework-level responses are different on purpose:
 
 - Unknown route → **404** with an empty body.
-- Unsupported version (`/api/v3/contributions`) → **404** (no matching route).
+- Unsupported version (`/api/v3/contributions`, `?api-version=3.0`, or
+  `X-Api-Version: 3.0`) → **404**.
 - Wrong login → **401** with an empty body (`Unauthorized()` in Web API 2).
 - OWIN JWT 401 → empty body plus `WWW-Authenticate: Bearer`.
 - Web API 403 → empty body.
@@ -176,18 +187,17 @@ config.MessageHandlers.Add(new ApiVersionMessageHandler());
 [RoutePrefix("api/v1/contributions")]
 ```
 
-`ApiVersionMessageHandler` rejects unsupported versions and adds
-`api-supported-versions` to every response.
-
-Alternative readers (documented as comments in `App_Start/WebApiConfig.cs`):
+`ApiVersionMessageHandler` discovers the supported versions from `[ApiVersion]`,
+rejects unknown ones, and adds `api-supported-versions` to every response. It accepts:
 
 | Style | Request shape |
 | --- | --- |
-| URL segment (used) | `/api/v2/contributions` |
+| URL segment (canonical) | `/api/v2/contributions` |
 | Query string | `/api/contributions?api-version=2.0` |
-| Header | `X-Api-Version: 2.0` |
-| Media type | `Accept: application/json;v=2.0` |
-| Combined | any of the above |
+| Header | `/api/contributions` + `X-Api-Version: 2.0` |
+
+Query and header versions are rewritten to the versioned route before Web API
+routing. The same discovered list drives the per-version Swagger documents.
 
 ## Data store — MySQL
 
@@ -209,9 +219,11 @@ Alternative readers (documented as comments in `App_Start/WebApiConfig.cs`):
   **304** with no body.
   This is a teaching ETag: it is stable per URL, not a hash of the response body, so
   edits to the data do not change it.
-- **Server cache**: `CacheService.GetOrAdd/GetOrAddAsync(key, ttl, factory)` wraps
-  `System.Runtime.Caching.MemoryCache` (cache-aside). Responses expose `X-Cache: MISS|HIT` and
-  `X-Cache-Store: memory`.
+- **Server cache**: `CacheService.GetOrAdd/GetOrAddAsync(key, ttl, factory)` is the
+  cache-aside seam. `Cache:Provider` selects `System.Runtime.Caching.MemoryCache`
+  (`memory`, default) or `StackExchange.Redis` (`redis`); Redis values are JSON and
+  keyed under `Cache:InstanceName`. If Redis is unreachable, the demo falls back to
+  memory. Responses expose `X-Cache: MISS|HIT` and `X-Cache-Store: memory|redis`.
   TTLs: 15 s for the summary endpoint, 30 s for `/api/v1/demo/cache`.
 
 ## CORS

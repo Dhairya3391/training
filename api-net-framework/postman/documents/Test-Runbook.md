@@ -1,6 +1,6 @@
 # Test runbook — Appraisal Portal smoke demo
 
-A presenter script for the 46-request Postman run. Every request has assertions, so
+A presenter script for the 51-request Postman run. Every request has assertions, so
 "pass" means the status, headers and body shape were checked — not just that the call
 returned.
 
@@ -18,6 +18,8 @@ returned.
    `{"message":"pong","build":"DEBUG","time":"…"}`.
 4. Open the docs in a browser: <http://localhost:52341/swagger/ui/index>.
 5. In Postman, select the **Appraisal Portal API - Local** environment.
+6. Optional Redis pass: `docker run --rm -d -p 6379:6379 redis`, set
+   `Cache:Provider` to `redis` in `Web.config`, restart the API.
 
 ## Run it
 
@@ -32,14 +34,15 @@ Expected summary:
 | Metric | Expected |
 | --- | --- |
 | iterations | 1 |
-| requests | 46 |
-| test-scripts | 46 |
-| prerequest-scripts | 46 |
-| assertions | 100 |
+| requests | 51 |
+| test-scripts | 51 |
+| prerequest-scripts | 51 |
+| assertions | 113 |
 | failures | 0 |
 
 > The assertion count can grow when tests are added. The hard requirement is
-> **0 failures** and all 46 requests executed.
+> **0 failures** and all 51 requests executed. Run from the repository root so the
+> multipart upload file resolves.
 
 ## Folder-by-folder script
 
@@ -77,14 +80,16 @@ Expected summary:
 | --- | --- | --- | --- |
 | 19 | List with ETag | 200, `ETag`, `Cache-Control: max-age=30`, saves `etag` | HTTP cache metadata. |
 | 20 | Conditional GET | 304, empty body | Replays `If-None-Match`. |
-| 21 | Summary first call | 200, `X-Cache: MISS|HIT`, `X-Cache-Store: memory` | Cache-aside. |
-| 22 | Summary repeat | 200, `X-Cache: HIT` | Served from `System.Runtime.Caching.MemoryCache`. |
+| 21 | Summary first call | 200, `X-Cache: MISS|HIT`, `X-Cache-Store: memory|redis` | Cache-aside. |
+| 22 | Summary repeat | 200, `X-Cache: HIT` | Served from MemoryCache or Redis, whichever is configured. |
 | 23 | CORS allowed preflight | 204 + allow-origin/methods | Browser preflight succeeds. |
 | 24 | CORS actual GET | 200 + allow-origin | Named policy on the action. |
 | 25 | CORS disallowed preflight | 204, no allow-origin | Browser would block it. |
 | 26 | V2 envelope | 200, `version: "v2"` + page fields | Breaking response shape. |
 | 27 | V2 pagination | 200, `pageSize: 1` | V2-only query parameters. |
 | 28 | Unsupported V3 | 404 | No controller declares 3.0. |
+| 28a | Query-string version | 200, V2 envelope | `?api-version=2.0` is rewritten to `/api/v2/...`. |
+| 28b | Header version | 200, V1 array | `X-Api-Version: 1.0` is rewritten to `/api/v1/...`. |
 
 ### 4. Contributions (29–39)
 
@@ -102,7 +107,15 @@ Expected summary:
 | 38 | Delete as Team Lead | 204 | Allowed role. |
 | 39 | Delete as Project Lead | 204 | Idempotent delete. |
 
-### 5. Reviews (40–42)
+### 5. Files (47–49)
+
+| # | Request | Expect | What to say |
+| --- | --- | --- | --- |
+| 47 | Upload evidence | 201, 32-hex `id`, saves `fileId`/`fileUrl` | Multipart streamed to `App_Data/uploads`; extension + 3 MB checks. |
+| 48 | Download | 200, `Content-Disposition: attachment` | The id from 47 streams the file back. |
+| 49 | Upload without token | 401 + `WWW-Authenticate: Bearer` | Upload is authenticated like every other write. |
+
+### 6. Reviews (40–42)
 
 | # | Request | Expect | What to say |
 | --- | --- | --- | --- |
@@ -110,7 +123,7 @@ Expected summary:
 | 41 | Create | 201, created review with `id` | Authenticated submit is persisted. |
 | 42 | Invalid rating 9 | 400 `validation_failed` | `[Range(1, 5)]`. |
 
-### 6. Docs (43–45)
+### 7. Docs (43–45)
 
 | # | Request | Expect | What to say |
 | --- | --- | --- | --- |
@@ -118,7 +131,7 @@ Expected summary:
 | 44 | Swagger v2 | 200, version `v2`, no V1 paths | One document per version. |
 | 45 | Swagger UI | 200 HTML | `/swagger` → `/swagger/ui/index`. |
 
-### 7. Data Driven (46)
+### 8. Data Driven (46)
 
 | # | Request | Expect | What to say |
 | --- | --- | --- | --- |
@@ -133,7 +146,7 @@ postman collection run \
   -d api-net-framework/postman/data/contributions.csv
 ```
 
-Expected: **4 iterations, 184 requests, 0 failures**. The four CSV rows drive request 46
+Expected: **4 iterations, 204 requests, 0 failures**. The four CSV rows drive request 46
 (`ajay`, `sara`, `tanvi`, `priya`).
 
 ## Manual checks the collection cannot do
@@ -148,6 +161,8 @@ Expected: **4 iterations, 184 requests, 0 failures**. The four CSV rows drive re
    window while the request runs.
 5. **CORS in a browser** — from a page served on `http://localhost:3000`, call
    `/api/v1/demo/cors`; then change the origin to confirm the block.
+6. **Redis** — set `Cache:Provider=redis`, restart, call `/api/v1/contributions/summary`
+   and show `X-Cache-Store: redis`; stop Redis and show the memory fallback.
 
 ## Troubleshooting
 
@@ -156,4 +171,6 @@ Expected: **4 iterations, 184 requests, 0 failures**. The four CSV rows drive re
 | 401 on every request | Run the `Auth` folder first; tokens live in the environment. |
 | Cache repeat is MISS | Wait >30 s between requests, or rerun immediately. |
 | Update/delete 404 | Another run already deleted `contributionId`; delete the environment override or rerun from the start. |
+| Upload says the file cannot be found | Run from the repository root or pass `--working-dir` so `api-net-framework/postman/data/sample-evidence.txt` resolves. |
+| Upload returns 400 | The demo accepts `.pdf`, `.png`, `.jpg`, `.jpeg`, `.txt` up to 3 MB. |
 | Port 52341 busy | Stop the other process or change `iisSettings.iisExpress.applicationUrl` in `launchSettings.json`. |

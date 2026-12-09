@@ -18,6 +18,11 @@ body:
       "password": "pass123"
     }
 scripts:
+- type: beforeRequest
+  language: text/javascript
+  code: |-
+    pm.environment.unset("token");
+    pm.environment.unset("userRole");
 - type: afterResponse
   language: text/javascript
   code: |-

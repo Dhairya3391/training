@@ -1,0 +1,31 @@
+$kind: http-example
+name: 201 response
+request:
+  url: '{{baseUrl}}/api/v1/files'
+  method: POST
+  headers:
+  - key: Authorization
+    value: Bearer {{token}}
+  body:
+    type: formdata
+    content:
+    - key: file
+      type: file
+      src: api-net-framework/postman/data/sample-evidence.txt
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+  - key: Content-Type
+    value: application/json; charset=utf-8
+  - key: Location
+    value: http://localhost:52341/api/v1/files/2f1c9a7d4b3e4f6a8c0d1e2f3a4b5c6d
+  body:
+    type: json
+    content: |-
+      {
+        "id": "2f1c9a7d4b3e4f6a8c0d1e2f3a4b5c6d",
+        "fileName": "sample-evidence.txt",
+        "sizeBytes": 221,
+        "url": "http://localhost:52341/api/v1/files/2f1c9a7d4b3e4f6a8c0d1e2f3a4b5c6d"
+      }

@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "appraisal-portal-api-2026",
     "name": "Appraisal Portal API",
-    "description": "Training demo collection for the ASP.NET Web API 2 (.NET Framework 4.8) API. Covers JWT auth, role-based authorization, contributions CRUD, HTTP cache (ETag/304), server cache, the error contract, API versioning, CORS, debugging, Swagger 2.0 and Swagger UI. See `postman/README.md` for the run order.",
+    "description": "Training demo collection for the ASP.NET Web API 2 (.NET Framework 4.8) API. Covers JWT auth, role-based authorization, contributions CRUD, evidence file upload/download, HTTP cache (ETag/304), the memory/Redis server cache, the error contract, API versioning, CORS, debugging, Swagger 2.0 and Swagger UI. See `postman/README.md` for the run order.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
@@ -96,6 +96,16 @@
       "key": "evidenceLink",
       "value": "https://example.com/evidence/dd-1",
       "type": "string"
+    },
+    {
+      "key": "fileId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "fileUrl",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -137,6 +147,16 @@
             }
           },
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"token\");",
+                  "pm.environment.unset(\"userRole\");"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
@@ -349,6 +369,15 @@
             }
           },
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"token\");"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
@@ -1333,6 +1362,99 @@
               }
             }
           ]
+        },
+        {
+          "name": "28a Versioning - Query string (expect 200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/contributions?api-version=2.0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contributions"
+              ],
+              "query": [
+                {
+                  "key": "api-version",
+                  "value": "2.0"
+                }
+              ]
+            },
+            "description": "No version in the path: the handler reads `?api-version=2.0` and rewrites it to `/api/v2/contributions`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Query version returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Query version selects V2\", function () {",
+                  "    pm.expect(pm.response.json().version).to.eql(\"v2\");",
+                  "});",
+                  "pm.test(\"api-supported-versions is advertised\", function () {",
+                  "    var header = pm.response.headers.get(\"api-supported-versions\");",
+                  "    pm.expect(header).to.include(\"1.0\");",
+                  "    pm.expect(header).to.include(\"2.0\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "28b Versioning - Header (expect 200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Version",
+                "value": "1.0"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/contributions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contributions"
+              ]
+            },
+            "description": "The same route without a version segment: `X-Api-Version: 1.0` is rewritten to `/api/v1/contributions`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Header version returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Header version selects V1\", function () {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -1546,7 +1668,7 @@
             "description": "Junior/Senior/TeamLead/ProjectLead/Architect may create. Saves `contributionId` for the update and delete checks.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"developer\": \"ajay\",\n  \"type\": \"Testing\",\n  \"effort\": 3.5,\n  \"workDate\": \"2026-11-20\",\n  \"evidenceLink\": \"https://example.com/evidence/3\"\n}",
+              "raw": "{\n  \"developer\": \"ajay\",\n  \"type\": \"Testing\",\n  \"effort\": 3.5,\n  \"workDate\": \"2026-11-20\",\n  \"evidenceLink\": \"{{evidenceLink}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1555,6 +1677,15 @@
             }
           },
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"evidenceLink\", \"https://example.com/evidence/\" + Date.now());"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
@@ -1844,6 +1975,159 @@
                 "exec": [
                   "pm.test(\"Project Lead delete returns 204\", function () {",
                   "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Files",
+      "description": "Evidence upload and download. Upload saves `fileId`/`fileUrl` for the download request.",
+      "item": [
+        {
+          "name": "47 Files - Upload evidence (expect 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "api-net-framework/postman/data/sample-evidence.txt",
+                  "description": "Small text file used as evidence."
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/files",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "files"
+              ]
+            },
+            "description": "Multipart upload. Allowed: `.pdf`, `.png`, `.jpg`, `.jpeg`, `.txt`; max 3 MB. Saves `fileId` and `fileUrl`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Upload returns 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Upload body has a file id\", function () {",
+                  "    pm.expect(pm.response.json().id).to.match(/^[0-9a-f]{32}$/);",
+                  "});",
+                  "pm.test(\"Upload reports a size\", function () {",
+                  "    pm.expect(pm.response.json().sizeBytes).to.be.above(0);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "if (json.id) { pm.environment.set(\"fileId\", json.id); }",
+                  "if (json.url) { pm.environment.set(\"fileUrl\", json.url); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "48 Files - Download (expect 200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/files/{{fileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "files",
+                "{{fileId}}"
+              ]
+            },
+            "description": "Downloads the file saved by request 47."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Download returns 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Download is an attachment\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Disposition\") || \"\").to.include(\"attachment\");",
+                  "});",
+                  "pm.test(\"Download has content\", function () {",
+                  "    pm.expect(pm.response.text().length).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "49 Files - Upload without token (expect 401)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "api-net-framework/postman/data/sample-evidence.txt",
+                  "description": "Same file, but the request has no JWT."
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/files",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "files"
+              ]
+            },
+            "description": "Upload is protected: no token means 401."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Upload without a token returns 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"401 advertises the Bearer challenge\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"WWW-Authenticate\")).to.include(\"Bearer\");",
                   "});"
                 ]
               }

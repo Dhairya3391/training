@@ -17,9 +17,13 @@ body:
       "type": "Testing",
       "effort": 3.5,
       "workDate": "2026-11-20",
-      "evidenceLink": "https://example.com/evidence/3"
+      "evidenceLink": "{{evidenceLink}}"
     }
 scripts:
+- type: beforeRequest
+  language: text/javascript
+  code: |-
+    pm.variables.set("evidenceLink", "https://example.com/evidence/" + Date.now());
 - type: afterResponse
   language: text/javascript
   code: |-

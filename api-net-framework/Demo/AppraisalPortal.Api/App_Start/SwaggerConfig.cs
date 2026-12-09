@@ -18,14 +18,17 @@ namespace AppraisalPortal.Api
         {
             config.EnableSwagger(c =>
             {
-                // One document per API version. The resolver filters ApiDescriptions
-                // by the literal v1/v2 segment in their route template.
+                // One document per API version. The versions come from the same
+                // [ApiVersion] metadata the handler uses, so adding a controller is
+                // enough to get a new document.
                 c.MultipleApiVersions(
                     (apiDescription, version) => (apiDescription.RelativePath ?? string.Empty).Contains(version),
                     versions =>
                     {
-                        versions.Version("v1", "Appraisal Portal API v1");
-                        versions.Version("v2", "Appraisal Portal API v2");
+                        foreach (var version in ApiVersions.Supported)
+                        {
+                            versions.Version("v" + version, "Appraisal Portal API v" + version);
+                        }
                     });
 
                 c.ResolveConflictingActions(descriptions => descriptions.First());
@@ -38,6 +41,7 @@ namespace AppraisalPortal.Api
                     .Name("Authorization")
                     .In("header");
                 c.OperationFilter<BearerSecurityOperationFilter>();
+                c.OperationFilter<FileUploadOperationFilter>();
             })
             .EnableSwaggerUi(c =>
             {
@@ -67,6 +71,35 @@ namespace AppraisalPortal.Api
                     }
                 };
             }
+        }
+    }
+
+    /// <summary>
+    /// Swagger 2.0 cannot infer a multipart body from a Web API action that reads
+    /// Request.Content directly. Add the file field so Swagger UI can upload.
+    /// </summary>
+    public class FileUploadOperationFilter : IOperationFilter
+    {
+        public void Apply(Operation operation, SchemaRegistry schemaRegistry, ApiDescription apiDescription)
+        {
+            var action = apiDescription.ActionDescriptor;
+            if (action.ControllerDescriptor.ControllerName != "Files" || action.ActionName != "Upload")
+            {
+                return;
+            }
+
+            operation.consumes = new List<string> { "multipart/form-data" };
+            operation.parameters = new List<Parameter>
+            {
+                new Parameter
+                {
+                    name = "file",
+                    @in = "formData",
+                    required = true,
+                    type = "file",
+                    description = "Evidence file (.pdf, .png, .jpg, .jpeg, .txt; max 3 MB)."
+                }
+            };
         }
     }
 }

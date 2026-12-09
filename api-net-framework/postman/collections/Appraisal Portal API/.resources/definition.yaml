@@ -3,7 +3,7 @@ name: Appraisal Portal API
 description: |-
   Training demo collection for the ASP.NET Web API 2 (.NET Framework 4.8) API.
 
-  Run the folders top to bottom: **Auth** stores the tokens, then the security, caching, versioning, CRUD, review and docs checks reuse them. See `postman/README.md` for the run order and `postman/documents/Test-Runbook.md` for the demo script.
+  Run the folders top to bottom: **Auth** stores the tokens, then the security, caching, versioning, CRUD, file, review and docs checks reuse them. See `postman/README.md` for the run order and `postman/documents/Test-Runbook.md` for the demo script.
 variables:
 - key: baseUrl
   value: http://localhost:52341
@@ -50,6 +50,12 @@ variables:
 - key: evidenceLink
   value: https://example.com/evidence/dd-1
   description: Data-driven evidence URL.
+- key: fileId
+  value: ''
+  description: Uploaded file id saved by request 47.
+- key: fileUrl
+  value: ''
+  description: Uploaded file URL saved by request 47.
 scripts:
 - type: http:beforeRequest
   language: text/javascript

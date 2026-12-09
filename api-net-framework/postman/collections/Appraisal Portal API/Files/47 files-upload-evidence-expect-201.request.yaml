@@ -1,0 +1,32 @@
+$kind: http-request
+name: 47 Files - Upload evidence (expect 201)
+method: POST
+url: '{{baseUrl}}/api/v1/files'
+order: 1000
+description: 'Multipart upload. Allowed: `.pdf`, `.png`, `.jpg`, `.jpeg`, `.txt`; max 3 MB. Saves `fileId` and `fileUrl`. Run from the repository root so the relative file path resolves.'
+headers:
+- key: Authorization
+  value: Bearer {{token}}
+body:
+  type: formdata
+  content:
+  - key: file
+    type: file
+    src: api-net-framework/postman/data/sample-evidence.txt
+    description: Small text file used as evidence.
+scripts:
+- type: afterResponse
+  language: text/javascript
+  code: |-
+    pm.test("Upload returns 201", function () {
+        pm.response.to.have.status(201);
+    });
+    pm.test("Upload body has a file id", function () {
+        pm.expect(pm.response.json().id).to.match(/^[0-9a-f]{32}$/);
+    });
+    pm.test("Upload reports a size", function () {
+        pm.expect(pm.response.json().sizeBytes).to.be.above(0);
+    });
+    var json = pm.response.json();
+    if (json.id) { pm.environment.set("fileId", json.id); }
+    if (json.url) { pm.environment.set("fileUrl", json.url); }

@@ -1,0 +1,24 @@
+$kind: http-request
+name: 49 Files - Upload without token (expect 401)
+method: POST
+url: '{{baseUrl}}/api/v1/files'
+order: 1200
+description: 'Upload is protected: no token means 401.'
+headers: []
+body:
+  type: formdata
+  content:
+  - key: file
+    type: file
+    src: api-net-framework/postman/data/sample-evidence.txt
+    description: Same file, but the request has no JWT.
+scripts:
+- type: afterResponse
+  language: text/javascript
+  code: |-
+    pm.test("Upload without a token returns 401", function () {
+        pm.response.to.have.status(401);
+    });
+    pm.test("401 advertises the Bearer challenge", function () {
+        pm.expect(pm.response.headers.get("WWW-Authenticate")).to.include("Bearer");
+    });

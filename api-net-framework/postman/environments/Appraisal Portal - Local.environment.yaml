@@ -30,3 +30,7 @@ values:
     value: '2026-11-03'
   - key: evidenceLink
     value: 'https://example.com/evidence/dd-1'
+  - key: fileId
+    value: ''
+  - key: fileUrl
+    value: ''

@@ -1,0 +1,4 @@
+$kind: collection
+name: Files
+description: Evidence upload and download. Upload saves `fileId`/`fileUrl` for the download request.
+order: 4500

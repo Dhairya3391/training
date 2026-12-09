@@ -24,8 +24,10 @@ the modern minimal-API module.
 
 - Decide the scheme before the first controller ships. Never release an unversioned
   API — adding a version later breaks existing callers.
-- URL-segment versioning is the demo choice; query/header/media-type alternatives
-  are documented in `App_Start/WebApiConfig.cs`.
+- URL-segment versioning is the canonical demo route, but the handler also accepts
+  `?api-version=` and `X-Api-Version` and rewrites them to the versioned path.
+- Versions are discovered from `[ApiVersion]` metadata, so a new controller is enough
+  to advertise a new version.
 - `api-supported-versions` is added to every response by `ApiVersionMessageHandler`.
 
 ## Security
@@ -95,13 +97,17 @@ The training demo lives under `Demo/AppraisalPortal.Api/`:
 - **Cross-cutting**: `ExceptionFilterAttribute`, two `ActionFilterAttribute`s,
   Web API CORS + a versioning `DelegatingHandler`.
 - **Caching**: `HttpCacheAttribute` (ETag/304) + `CacheService` over
-  `System.Runtime.Caching.MemoryCache`.
+  `System.Runtime.Caching.MemoryCache`, with an opt-in `StackExchange.Redis`
+  provider (`Cache:Provider=redis`) and a memory fallback.
+- **Uploads**: `FilesController` stores evidence under `App_Data/uploads` (allowed
+  extensions, 3 MB limit, GUID name) and serves it back by id.
 - **Controllers**: auth, contributions v1/v2, reviews, demo, docs redirects.
 - **Data**: `PortalRepository` over **MySqlConnector** and a real local MySQL
   database (`portal_users`, `portal_contributions`, `portal_reviews`), auto-created
   and seeded on startup. There is no in-memory data fallback.
 - **Versioning**: literal `v1`/`v2` route prefixes + `ApiVersionMessageHandler`;
-  `[ApiVersion]` kept as metadata for Swagger grouping.
+  `[ApiVersion]` is the source for both the supported-version list and Swagger
+  grouping. Query/header selectors are rewritten to the same routes.
 - **Docs**: Swashbuckle 5.x (Swagger 2.0) with per-version documents and Swagger UI.
 - **Postman**: v2.1 JSON + schema 3.0 YAML collection, environment, globals,
   runnable Local View flow, specs, CSV/JSON data files and documents under `postman/`.
@@ -113,7 +119,9 @@ Decisions to keep when this moves to the real portal API:
 - Keep plural + versioned routes; document the version in both the route prefix and
   `[ApiVersion]`.
 - Keep the standard status codes (200/201/204/304/400/401/403/404/500).
-- Keep the cache seam (`CacheService`) so `MemoryCache` can be swapped for Redis
-  without touching controllers.
+- Keep the cache seam (`CacheService`) so `MemoryCache` and Redis stay behind the
+  same interface; controllers never know which store is active.
+- Keep uploads on disk under `App_Data` and return a URL that fits the existing
+  `EvidenceLink` field; a database row is not needed for a single-file demo.
 - Keep one Postman source of truth; if you edit the YAML collection, update the
   portable JSON export (or regenerate both).

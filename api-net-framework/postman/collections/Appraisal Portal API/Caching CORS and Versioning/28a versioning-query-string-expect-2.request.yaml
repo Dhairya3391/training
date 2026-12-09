@@ -1,0 +1,24 @@
+$kind: http-request
+name: 28a Versioning - Query string (expect 200)
+method: GET
+url: '{{baseUrl}}/api/contributions?api-version=2.0'
+order: 1950
+description: 'No version in the path: the handler reads `?api-version=2.0` and rewrites it to `/api/v2/contributions`.'
+headers:
+- key: Authorization
+  value: Bearer {{token}}
+scripts:
+- type: afterResponse
+  language: text/javascript
+  code: |-
+    pm.test("Query version returns 200", function () {
+        pm.response.to.have.status(200);
+    });
+    pm.test("Query version selects V2", function () {
+        pm.expect(pm.response.json().version).to.eql("v2");
+    });
+    pm.test("api-supported-versions is advertised", function () {
+        var header = pm.response.headers.get("api-supported-versions");
+        pm.expect(header).to.include("1.0");
+        pm.expect(header).to.include("2.0");
+    });

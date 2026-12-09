@@ -17,8 +17,9 @@ walkthrough. This module targets **.NET Framework 4.8 / ASP.NET Web API 2**.
 4. Confirm the server: `http://localhost:52341` (collection variable `baseUrl`).
 5. Open Swagger UI: <http://localhost:52341/swagger/ui/index>. Try a protected
    endpoint with the **Authorize** button using a token from login.
-6. Redis is not used — the server cache is `System.Runtime.Caching.MemoryCache`; the
-   data store is MySQL.
+6. Redis is optional — the default server cache is `System.Runtime.Caching.MemoryCache`.
+   To exercise the Redis provider, run `docker run --rm -d -p 6379:6379 redis` and set
+   `Cache:Provider` to `redis` in `Web.config`; otherwise leave it on `memory`.
 7. Postman environment: **Appraisal Portal API - Local**.
 
 ## Automated run
@@ -29,7 +30,7 @@ postman collection run \
   --environment "api-net-framework/postman/environments/Appraisal Portal - Local.environment.yaml"
 ```
 
-Expected: **46 requests, 46 test scripts, 100 assertions, 0 failures**.
+Expected: **51 requests, 51 test scripts, 113 assertions, 0 failures**.
 The JSON export runs too:
 
 ```bash
@@ -44,7 +45,7 @@ Lint before committing asset changes:
 postman collection lint "api-net-framework/postman/collections/Appraisal Portal API"
 ```
 
-## Run order (46 requests, 7 folders)
+## Run order (51 requests, 8 folders)
 
 ### Auth (01–05)
 
@@ -74,7 +75,7 @@ postman collection lint "api-net-framework/postman/collections/Appraisal Portal 
 
 19. **19 HTTP Cache – List** → 200, `ETag`, `Cache-Control: max-age=30`, saves `etag`.
 20. **20 Conditional GET** → **304**, empty body.
-21. **21 Summary first call** → 200, `X-Cache: MISS|HIT`, `X-Cache-Store: memory`.
+21. **21 Summary first call** → 200, `X-Cache: MISS|HIT`, `X-Cache-Store: memory|redis`.
 22. **22 Summary repeat** → 200, `X-Cache: HIT`.
 23. **23 CORS allowed preflight** → **200/204** + allow-origin/methods.
 24. **24 CORS actual GET** → 200 + allow-origin.
@@ -82,6 +83,8 @@ postman collection lint "api-net-framework/postman/collections/Appraisal Portal 
 26. **26 V2 envelope** → 200, `version: "v2"`, page fields.
 27. **27 V2 pagination** → 200, `pageSize: 1`.
 28. **28 Unsupported V3** → **404**.
+28a. **28a Query-string version** → 200, V2 envelope via `?api-version=2.0`.
+28b. **28b Header version** → 200, V1 array via `X-Api-Version: 1.0`.
 
 ### Contributions (29–39)
 
@@ -96,6 +99,15 @@ postman collection lint "api-net-framework/postman/collections/Appraisal Portal 
 37. **37 Delete as Junior** → **403**.
 38. **38 Delete as Team Lead** → **204**.
 39. **39 Delete as Project Lead** → **204**.
+
+### Files (47–49)
+
+47. **47 Upload evidence** → **201**, 32-hex `id`, `sizeBytes > 0`, saves `fileId`/`fileUrl`.
+48. **48 Download** → 200, `Content-Disposition: attachment`, non-empty body.
+49. **49 Upload without token** → **401** + `WWW-Authenticate: Bearer`.
+
+Run the collection from the repository root so the multipart `src`
+(`api-net-framework/postman/data/sample-evidence.txt`) resolves.
 
 ### Reviews (40–42)
 
@@ -122,7 +134,7 @@ postman collection run \
   -d api-net-framework/postman/data/contributions.csv
 ```
 
-Expected: **4 iterations, 184 requests, 400 assertions, 0 failures**.
+Expected: **4 iterations, 204 requests, 452 assertions, 0 failures**.
 
 ## The 12 WH story
 
@@ -130,10 +142,11 @@ Expected: **4 iterations, 184 requests, 400 assertions, 0 failures**.
 2. **Security walk (2 WH)** — anonymous 401, invalid-token 401, authenticated 200,
    error demos 404/400/500, ping 200. AuthN, authZ and exception handling in one pass.
 3. **Caching walk (2 WH)** — summary MISS → HIT, `X-Cache`, conditional GET 304.
-   HTTP cache + server cache.
-4. **CRUD walk (3 WH)** — create 201, get 200, update 200, delete 403 → 204.
-5. **Versioning + tooling (2 WH)** — V2 envelope, unsupported V3, CORS preflight,
-   Swagger v1/v2, Swagger UI.
+   HTTP cache + server cache; flip to Redis and show `X-Cache-Store: redis`.
+4. **CRUD walk (3 WH)** — create 201, get 200, update 200, delete 403 → 204; upload
+   and download an evidence file (201/200, then 401 without a token).
+5. **Versioning + tooling (2 WH)** — V2 envelope, unsupported V3, query-string and
+   header versioning, CORS preflight, Swagger v1/v2, Swagger UI.
 6. **Debugging (1 WH)** — debug playground + breakpoint/conditional/tracepoint/data
    inspector (see `guide.md` §1).
 7. **Wrap-up (1 WH)** — confirm all endpoints, collect notes.
@@ -161,6 +174,8 @@ Expected: **4 iterations, 184 requests, 400 assertions, 0 failures**.
 - [ ] Tracepoint writes to the Output window without stopping.
 - [ ] Data Inspector / Watch shows `Contribution` nicely (`[DebuggerDisplay]`).
 - [ ] `dotnet build` is still 0 warnings / 0 errors.
+- [ ] File upload/download round trip: request 47 saves `fileId`, request 48 returns the text.
+- [ ] Redis provider: `Cache:Provider=redis` + a running Redis, summary shows `X-Cache-Store: redis`.
 - [ ] `postman collection lint` reports no issues.
 - [ ] Swagger 2.0 specs under `postman/specs/` parse as JSON.
 

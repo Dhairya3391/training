@@ -49,11 +49,15 @@ portal project. Hours are from the Training Sheet (WH totals, ~34).
 
 - [x] HTTP caching — `[HttpCache]`, ETag, `If-None-Match` → 304
 - [x] Server-side caching — `CacheService` over `System.Runtime.Caching.MemoryCache`
-- [x] Cache-aside with `X-Cache: HIT|MISS` diagnostics
+- [x] Redis provider — `StackExchange.Redis` selected by `Cache:Provider=redis`
+- [x] Memory fallback when Redis is unreachable
+- [x] Cache-aside with `X-Cache: HIT|MISS` and `X-Cache-Store: memory|redis`
 
 ### 4. Versioning
 
 - [x] Versioning techniques — URL / query / header / media type
+- [x] Dynamic resolution — path, `?api-version=`, or `X-Api-Version`
+- [x] Supported versions discovered from `[ApiVersion]`
 - [x] Literal `v1`/`v2` prefixes + `ApiVersionMessageHandler`
 - [x] `[ApiVersion]` metadata + `api-supported-versions` response header
 - [x] V1 vs V2 breaking response shape
@@ -77,12 +81,13 @@ portal project. Hours are from the Training Sheet (WH totals, ~34).
 - [x] Static Swagger 2.0 snapshots under `postman/specs/`
 - [x] CSV/JSON data files for `-d` iteration runs
 - [x] Workspace, API and runbook documents
+- [x] Pre-request scripts — token reset, fresh evidence link, file id
 - [x] Lint-clean collection (`postman collection lint`)
 
 ### 7. TEST — Complete Demo (12 WH)
 
 - [x] Demo as per the definition provided
-- [x] Automated collection run (46 requests, 0 failures)
+- [x] Automated collection run (51 requests, 0 failures)
 - [x] Data-driven run (`-d` CSV / JSON)
 - [x] Manual debugger walkthrough
 - [x] Presenter runbook
@@ -92,6 +97,7 @@ portal project. Hours are from the Training Sheet (WH totals, ~34).
 - [x] Contributions API — `/api/v1/contributions` (plural, versioned) —
       POST/GET/PUT/DELETE contributions (developer, type, effort, date, evidence)
 - [x] Reviews API — `/api/v1/reviews`, submit + list
+- [x] Evidence file upload/download — `/api/v1/files`
 - [x] JWT auth — login endpoint + `[Authorize]` on protected routes
 - [x] Role-aware access (Jr/Sr/TL/PL/Architect)
 - [x] CORS enabled for the frontend origin

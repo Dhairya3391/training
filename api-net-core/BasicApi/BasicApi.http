@@ -1,0 +1,65 @@
+@BasicApi_HostAddress = http://localhost:5025
+
+### App info (conventional route, shows active environment)
+GET {{BasicApi_HostAddress}}/
+Accept: application/json
+
+### Login (jr | sr | tl | pl, password: pass123)
+POST {{BasicApi_HostAddress}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "username": "tl",
+  "password": "pass123"
+}
+
+### Current user
+GET {{BasicApi_HostAddress}}/api/v1/auth/me
+Authorization: Bearer <paste-token>
+
+### Contributions (filter by developer and/or quarter)
+GET {{BasicApi_HostAddress}}/api/v1/contributions?quarter=Q1%20FY27
+Authorization: Bearer <paste-token>
+
+### Create contribution (validation + fixed-window rate limit)
+POST {{BasicApi_HostAddress}}/api/v1/contributions
+Authorization: Bearer <paste-token>
+Content-Type: application/json
+
+{
+  "developer": "ajay",
+  "type": "Development",
+  "effort": 3.5,
+  "workDate": "2026-05-20",
+  "evidenceLink": "https://example.com/evidence/3"
+}
+
+### Delete contribution (Leads only, otherwise 403)
+DELETE {{BasicApi_HostAddress}}/api/v1/contributions/1
+Authorization: Bearer <paste-token>
+
+### Reviews + review periods
+GET {{BasicApi_HostAddress}}/api/v1/reviews
+Authorization: Bearer <paste-token>
+
+GET {{BasicApi_HostAddress}}/api/v1/reviews/periods
+Authorization: Bearer <paste-token>
+
+### Submit review (reviewer comes from the token; locked period returns 409)
+POST {{BasicApi_HostAddress}}/api/v1/reviews
+Authorization: Bearer <paste-token>
+Content-Type: application/json
+
+{
+  "toUser": "sr",
+  "direction": "Upward",
+  "rating": 5,
+  "comment": "Great help with the appraisal queries.",
+  "period": "Q1 FY27"
+}
+
+### DI lifetimes (call twice: scoped changes per request, singleton does not)
+GET {{BasicApi_HostAddress}}/api/v1/diagnostics/lifetimes
+
+### OpenAPI document (Development only)
+GET {{BasicApi_HostAddress}}/openapi/v1.json

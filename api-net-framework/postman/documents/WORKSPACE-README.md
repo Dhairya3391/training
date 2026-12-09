@@ -31,7 +31,7 @@ postman/
 ├── flows/*.flow
 ├── documents/*.md
 ├── specs/*.swagger.json
-└── data/*.csv|*.json
+└── data/*.csv|*.json|*.txt     # *.txt = multipart upload sample
 ```
 
 ### Naming
@@ -51,8 +51,9 @@ postman/
 | --- | --- | --- |
 | Auth | 1000 | 01–05 |
 | Security and Errors | 2000 | 06–18 |
-| Caching CORS and Versioning | 3000 | 19–28 |
+| Caching CORS and Versioning | 3000 | 19–28, 28a–28b |
 | Contributions | 4000 | 29–39 |
+| Files | 4500 | 47–49 |
 | Reviews | 5000 | 40–42 |
 | Docs | 6000 | 43–45 |
 | Data Driven | 7000 | 46 |
@@ -88,13 +89,15 @@ worth remembering.
 1. Edit the YAML files.
 2. Lint:
    ```bash
-   postman collection lint "postman/collections/Appraisal Portal API"
+   postman collection lint "api-net-framework/postman/collections/Appraisal Portal API"
    ```
 3. Run an in-order smoke test against a running API:
    ```bash
-   postman collection run "postman/collections/Appraisal Portal API" \
-     --environment "postman/environments/Appraisal Portal - Local.environment.yaml"
+   postman collection run "api-net-framework/postman/collections/Appraisal Portal API" \
+     --environment "api-net-framework/postman/environments/Appraisal Portal - Local.environment.yaml"
    ```
+   Run from the repository root; the upload request's relative `src`
+   (`api-net-framework/postman/data/sample-evidence.txt`) is resolved from the working directory.
 4. If you need the portable single-file export, update
    `postman/AppraisalPortal.postman_collection.json` to match. The two formats carry
    the same requests, scripts and descriptions; the JSON copy does not embed saved
@@ -123,9 +126,9 @@ worth remembering.
 Use a plain CSV or JSON iteration file, which is available on the free plan:
 
 ```bash
-postman collection run "postman/collections/Appraisal Portal API" \
-  --environment "postman/environments/Appraisal Portal - Local.environment.yaml" \
-  -d postman/data/contributions.csv
+postman collection run "api-net-framework/postman/collections/Appraisal Portal API" \
+  --environment "api-net-framework/postman/environments/Appraisal Portal - Local.environment.yaml" \
+  -d api-net-framework/postman/data/contributions.csv
 ```
 
 Postman **Datasets** are a paid feature; this workspace intentionally does not ship a

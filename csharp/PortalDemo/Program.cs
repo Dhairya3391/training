@@ -49,7 +49,9 @@ while (true)
             MySqlContextDemo.Run();
             PortalFlow.Run();
             break;
+        // null = stdin closed (piped/CI run); exit instead of looping forever.
         case "0":
+        case null:
             Console.WriteLine("Bye.");
             return;
         default:

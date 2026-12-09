@@ -73,7 +73,9 @@ mysql -h 127.0.0.1 -P 3306 -u root -p \
 | Security — CORS & Auth | Web API CORS + OWIN JWT | `App_Start/WebApiConfig.cs`, `Startup.cs`, `Security/*` |
 | Security — Exception Handling | `ExceptionFilterAttribute` | `Filters/ApiExceptionFilter.cs` |
 | Caching — HTTP + server | `HttpCacheAttribute`, `CacheService` | `Filters/HttpCacheAttribute.cs`, `Caching/CacheService.cs` |
-| Versioning | literal v1/v2 prefixes + message handler | `Common/ApiVersion.cs`, `App_Start/WebApiConfig.cs` |
+| Caching — Redis | `StackExchange.Redis` provider + memory fallback | `Caching/CacheService.cs`, `Web.config` |
+| Versioning | dynamic path/query/header + `[ApiVersion]` discovery | `Common/ApiVersion.cs`, `App_Start/WebApiConfig.cs` |
+| File uploads | `FilesController` over `App_Data/uploads` | `Controllers/FilesController.cs` |
 | Data | `PortalRepository` (MySqlConnector) | `Data/PortalRepository.cs` |
 | Tools — Swagger | Swashbuckle 5.x + Swagger UI | `App_Start/SwaggerConfig.cs` |
 | Tools — Postman | `postman/` | `api-net-framework/postman/` |
@@ -255,18 +257,36 @@ A request with a matching `If-None-Match` (quoted or unquoted) returns
 
 ### 3.2 Server-side caching (cache-aside)
 
-`CacheService.GetOrAdd(key, ttl, factory)` wraps `System.Runtime.Caching.MemoryCache`:
+`CacheService.GetOrAdd(key, ttl, factory)` is the cache-aside seam:
 
 1. Look up the key.
 2. Hit → return the cached value with `FromCache = true`.
 3. Miss → run the factory, store with an absolute expiration, return `FromCache = false`.
 
-The controller exposes `X-Cache: HIT|MISS` and `X-Cache-Store: memory`.
+Two stores sit behind it, chosen in `Web.config`:
+
+```xml
+<add key="Cache:Provider" value="memory" />   <!-- or redis -->
+<add key="Cache:RedisConnection" value="localhost:6379" />
+<add key="Cache:InstanceName" value="appraisal:" />
+```
+
+Memory uses `System.Runtime.Caching.MemoryCache`. Redis uses `StackExchange.Redis`
+with JSON values and a key prefix; if the server is unreachable, the request falls
+back to memory instead of failing. Start a local Redis with:
+
+```bash
+docker run --rm -d -p 6379:6379 redis
+```
+
+The controller exposes `X-Cache: HIT|MISS` and `X-Cache-Store: memory|redis`.
 
 ### 3.3 Demo
 
 - `GET /api/v1/contributions/summary` — 15 s TTL; first call MISS, repeat HIT.
 - `GET /api/v1/demo/cache` — fixed key `demo:cache:key`, 30 s TTL.
+- Switch `Cache:Provider` to `redis`, restart the API, repeat the summary call:
+  `X-Cache-Store` becomes `redis`.
 
 ### 3.4 Viva talking points
 
@@ -274,8 +294,8 @@ The controller exposes `X-Cache: HIT|MISS` and `X-Cache-Store: memory`.
 - *Cache-aside pattern?* Read cache → miss → load source → store → return.
 - *What invalidates?* TTL expiry or an explicit `Remove` (the demo relies on TTL).
 - *HTTP cache vs server cache?* Client/proxy vs process memory; different lifetimes.
-- *Why `MemoryCache` and not Redis?* The demo stays single-process; `CacheService`
-  is the seam where a distributed cache would plug in.
+- *MemoryCache or Redis?* Memory is the zero-setup default; Redis is the same
+  `CacheService` seam with a shared store, selected by configuration.
 
 ## 4. Versioning
 
@@ -290,15 +310,30 @@ Why: a breaking change must not break existing clients.
 | Combined | any of the above | check all three in the handler |
 
 `Asp.Versioning` has no .NET Framework package, so this module implements a small
-equivalent: `[ApiVersion("1.0")]` is controller metadata (used by Swagger grouping),
-while `Common/ApiVersion.cs` holds `ApiVersionMessageHandler`, which rejects
-unsupported versions (e.g. `/api/v3/...` → 404) and adds `api-supported-versions` to
-every response. Alternatives are documented as comments in `App_Start/WebApiConfig.cs`.
+equivalent: `[ApiVersion("1.0")]` is controller metadata, while
+`Common/ApiVersion.cs` holds `ApiVersionMessageHandler`. Supported versions are
+discovered from the attributes, so adding a controller is enough. The handler accepts:
+
+| Style | Request shape |
+| --- | --- |
+| URL segment | `/api/v2/contributions` |
+| Query string | `/api/contributions?api-version=2.0` |
+| Header | `X-Api-Version: 2.0` |
+
+Query and header versions are rewritten to the versioned route before Web API routing,
+so every scheme reaches the same controller. Unsupported versions (e.g.
+`/api/v3/...` → 404) are rejected, and every response carries
+`api-supported-versions`.
+
+`SwaggerConfig.MultipleApiVersions` loops the same discovered list, so the v1/v2
+documents stay in step with the code.
 
 Demo:
 
 - V1 `GET /api/v1/contributions` → bare array.
 - V2 `GET /api/v2/contributions` → `{ data, page, pageSize, total, version: "v2" }`.
+- `GET /api/contributions?api-version=2.0` → the same V2 envelope.
+- `GET /api/contributions` + `X-Api-Version: 1.0` → the V1 array.
 - `/api/v3/contributions` → 404 (no handler declares version 3).
 
 ### 4.1 Viva talking points
@@ -309,6 +344,50 @@ Demo:
   response shape is breaking.
 - *Why not rely on Asp.Versioning here?* It targets ASP.NET Core; the Framework demo
   uses a message handler + literal route prefixes instead.
+- *What makes it dynamic?* The supported list and Swagger documents come from
+  `[ApiVersion]`, and the version can arrive in the path, query string or header.
+
+## 4b. File uploads — evidence
+
+`FilesController` is the portal's evidence attachment endpoint. It is a normal
+authenticated resource, not a separate upload service.
+
+| Method | Route | Auth | Success | Notes |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/files` | JWT | 201 | `multipart/form-data`; field `file`. Allowed `.pdf`, `.png`, `.jpg`, `.jpeg`, `.txt`; max 3 MB. Returns `{ id, fileName, sizeBytes, url }` + `Location`. |
+| GET | `/api/v1/files/{id}` | JWT | 200 | Streams the stored file as an attachment. Unknown/invalid id → 404 `not_found`. |
+
+How it works:
+
+- `MultipartFormDataStreamProvider` streams the part into `App_Data/uploads`
+  (never into memory).
+- The validation runs before the file is moved into place: extension allow-list and
+  a 3 MB cap. IIS is also capped at 5 MB in `Web.config`, so a larger request is
+  rejected before the action runs.
+- The stored name is `<guid>_<safe original name>`; the GUID is the public id, which
+  keeps the original filename out of the URL.
+- The returned `url` is what a client saves in `Contribution.EvidenceLink`.
+- Swagger 2.0 cannot infer a multipart form from `Request.Content`, so
+  `FileUploadOperationFilter` adds the `file` field to the UI.
+
+Demo:
+
+1. `POST /api/v1/files` with `api-net-framework/postman/data/sample-evidence.txt` → 201.
+2. `GET /api/v1/files/{id}` → 200, `Content-Disposition: attachment`.
+3. `POST /api/v1/files` without a token → 401.
+4. Upload a `.exe` or a >3 MB file → 400 `validation_failed`.
+
+> Files are local to the server; the demo does not clean them up. Delete
+> `Demo/AppraisalPortal.Api/App_Data/uploads/*` when resetting the demo.
+
+### 4b.1 Viva talking points
+
+- *Why `multipart/form-data`?* JSON carries text; a file part needs a multipart body.
+- *Why validate the extension?* The browser filename is client-controlled; never
+  trust it. The GUID name also prevents path traversal and collisions.
+- *Why stream to disk?* A 3 MB upload does not need to sit in managed memory.
+- *Why no database row?* The GUID filename is the id for a single-file demo; a real
+  portal would store metadata and ownership.
 
 ## 5. Tools — Swagger and Swagger UI (2 WH)
 
@@ -329,8 +408,10 @@ Demo:
   `postman/AppraisalPortal.postman_environment.json`.
 - Local View copy: `postman/collections/Appraisal Portal API/` (schema 3.0, one YAML
   file per request, saved examples under `.resources/examples/`).
-- 46 requests in 7 folders: Auth; Security and Errors; Caching CORS and Versioning;
-  Contributions; Reviews; Docs; Data Driven.
+- 51 requests in 8 folders: Auth; Security and Errors; Caching CORS and Versioning;
+  Contributions; Files; Reviews; Docs; Data Driven.
+- Small pre-request scripts reset stale tokens, generate a fresh evidence link and
+  pass the uploaded `fileId` from the upload request to the download request.
 - Flow: **Start → login jr → login sr → login tl → create → update as senior →
   delete as junior (expected 403, `fail` port) → delete as team lead → viewer**.
   See `postman/flows/README.md` for the block wiring.
@@ -359,6 +440,10 @@ request-by-request script.
 | DELETE | `/api/v1/contributions/{id}` | JWT + role | delete (204) |
 | GET | `/api/v1/contributions/summary` | JWT | cache-aside, `X-Cache` |
 | GET | `/api/v2/contributions` | JWT | versioned page envelope |
+| GET | `/api/contributions?api-version=2.0` | JWT | query-string versioning |
+| GET | `/api/contributions` + `X-Api-Version: 1.0` | JWT | header versioning |
+| POST | `/api/v1/files` | JWT | multipart evidence upload (201) |
+| GET | `/api/v1/files/{id}` | JWT | download evidence file |
 | GET/POST | `/api/v1/reviews` | JWT / JWT + role | list / submit review |
 | GET | `/api/v1/demo/*` | mixed | ping, CORS, cache, debug, errors |
 | GET | `/swagger/docs/v1` | - | Swagger 2.0 document (v1) |
@@ -377,9 +462,10 @@ Demo/AppraisalPortal.Api/
 ├── Web.config                      # connection string, IIS handlers, redirects
 ├── launchSettings.json             # IIS Express pins http://localhost:52341
 ├── AppraisalPortal.Api.csproj      # net48, Web API 2 packages, ref assemblies
-├── Caching/CacheService.cs         # System.Runtime.Caching cache-aside
-├── Common/                         # ApiError, exceptions, versioning, quarter helper
-├── Controllers/                    # Auth, Contributions V1/V2, Reviews, Demo, Docs
+├── App_Data/uploads/               # evidence files written by FilesController
+├── Caching/CacheService.cs         # MemoryCache/Redis cache-aside provider switch
+├── Common/                         # ApiError, exceptions, dynamic versioning, quarter helper
+├── Controllers/                    # Auth, Contributions V1/V2, Files, Reviews, Demo, Docs
 ├── Data/PortalRepository.cs        # MySQL tables, seed data, CRUD (MySqlConnector)
 ├── Debugging/DebugPlayground.cs    # the debugging lesson
 ├── Filters/                        # exception, validation, HTTP cache, logging

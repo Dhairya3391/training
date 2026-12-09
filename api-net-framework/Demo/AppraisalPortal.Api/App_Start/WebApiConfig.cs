@@ -32,7 +32,8 @@ namespace AppraisalPortal.Api
             config.Filters.Add(new ModelValidationFilter());
 
             // Versioning: Web API 2 has no Asp.Versioning package, so routes carry
-            // v1/v2 literally and this handler enforces them + advertises the versions.
+            // v1/v2 literally. The handler also accepts ?api-version= and
+            // X-Api-Version, discovers the declared versions and advertises them.
             config.MessageHandlers.Add(new ApiVersionMessageHandler());
             config.IncludeErrorDetailPolicy = IncludeErrorDetailPolicy.Never;
 
