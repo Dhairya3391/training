@@ -1,4 +1,0 @@
-$kind: collection
-name: Auth
-description: Login as each seeded role and capture the JWTs used by the role-gated requests.
-order: 1000

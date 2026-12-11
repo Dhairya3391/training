@@ -74,15 +74,10 @@ portal project. Hours are from the Training Sheet (WH totals, ~34).
 
 ### 6. Tools — Postman (3 WH)
 
-- [x] v2.1 JSON collection + environment
-- [x] Schema 3.0 YAML collection with saved examples
-- [x] Environment and globals
+- [x] One v2.1 JSON collection with all requests + environment
 - [x] Runnable Local View flow (login → create → update → 403 → delete)
-- [x] Static Swagger 2.0 snapshots under `postman/specs/`
 - [x] CSV/JSON data files for `-d` iteration runs
-- [x] Workspace, API and runbook documents
 - [x] Pre-request scripts — token reset, fresh evidence link, file id
-- [x] Lint-clean collection (`postman collection lint`)
 
 ### 7. TEST — Complete Demo (12 WH)
 

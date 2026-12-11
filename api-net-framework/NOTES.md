@@ -109,8 +109,8 @@ The training demo lives under `Demo/AppraisalPortal.Api/`:
   `[ApiVersion]` is the source for both the supported-version list and Swagger
   grouping. Query/header selectors are rewritten to the same routes.
 - **Docs**: Swashbuckle 5.x (Swagger 2.0) with per-version documents and Swagger UI.
-- **Postman**: v2.1 JSON + schema 3.0 YAML collection, environment, globals,
-  runnable Local View flow, specs, CSV/JSON data files and documents under `postman/`.
+- **Postman**: one v2.1 JSON collection, environment, runnable flow and CSV/JSON
+  data files under `postman/`.
 
 Decisions to keep when this moves to the real portal API:
 
@@ -123,5 +123,4 @@ Decisions to keep when this moves to the real portal API:
   same interface; controllers never know which store is active.
 - Keep uploads on disk under `App_Data` and return a URL that fits the existing
   `EvidenceLink` field; a database row is not needed for a single-file demo.
-- Keep one Postman source of truth; if you edit the YAML collection, update the
-  portable JSON export (or regenerate both).
+- Keep one Postman source of truth: `postman/AppraisalPortal.postman_collection.json`.

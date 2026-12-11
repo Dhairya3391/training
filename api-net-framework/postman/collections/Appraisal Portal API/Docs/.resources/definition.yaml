@@ -1,4 +1,0 @@
-$kind: collection
-name: Docs
-description: Swagger 2.0 documents and the Swagger UI from Swashbuckle.
-order: 6000

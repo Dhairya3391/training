@@ -26,24 +26,11 @@ walkthrough. This module targets **.NET Framework 4.8 / ASP.NET Web API 2**.
 
 ```bash
 postman collection run \
-  "api-net-framework/postman/collections/Appraisal Portal API" \
-  --environment "api-net-framework/postman/environments/Appraisal Portal - Local.environment.yaml"
-```
-
-Expected: **51 requests, 51 test scripts, 113 assertions, 0 failures**.
-The JSON export runs too:
-
-```bash
-postman collection run \
   api-net-framework/postman/AppraisalPortal.postman_collection.json \
   --environment api-net-framework/postman/AppraisalPortal.postman_environment.json
 ```
 
-Lint before committing asset changes:
-
-```bash
-postman collection lint "api-net-framework/postman/collections/Appraisal Portal API"
-```
+Expected: **51 requests, 51 test scripts, 113 assertions, 0 failures**.
 
 ## Run order (51 requests, 8 folders)
 
@@ -129,8 +116,8 @@ Optional four-row run:
 
 ```bash
 postman collection run \
-  "api-net-framework/postman/collections/Appraisal Portal API" \
-  --environment "api-net-framework/postman/environments/Appraisal Portal - Local.environment.yaml" \
+  api-net-framework/postman/AppraisalPortal.postman_collection.json \
+  --environment api-net-framework/postman/AppraisalPortal.postman_environment.json \
   -d api-net-framework/postman/data/contributions.csv
 ```
 
@@ -176,8 +163,7 @@ Expected: **4 iterations, 204 requests, 452 assertions, 0 failures**.
 - [ ] `dotnet build` is still 0 warnings / 0 errors.
 - [ ] File upload/download round trip: request 47 saves `fileId`, request 48 returns the text.
 - [ ] Redis provider: `Cache:Provider=redis` + a running Redis, summary shows `X-Cache-Store: redis`.
-- [ ] `postman collection lint` reports no issues.
-- [ ] Swagger 2.0 specs under `postman/specs/` parse as JSON.
+- [ ] Swagger 2.0 documents load at `/swagger/docs/v1` and `/swagger/docs/v2`.
 
 ## Hours
 

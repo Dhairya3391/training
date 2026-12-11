@@ -1,4 +1,0 @@
-$kind: collection
-name: Caching CORS and Versioning
-description: ETag/304, the cache-aside summary endpoint, CORS preflight/actual calls and the V2/unsupported-version checks.
-order: 3000

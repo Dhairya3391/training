@@ -1,4 +1,0 @@
-$kind: collection
-name: Reviews
-description: Review submission and validation used by the appraisal workflow.
-order: 5000

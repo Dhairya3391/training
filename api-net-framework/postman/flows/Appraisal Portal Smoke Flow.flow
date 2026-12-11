@@ -32,11 +32,11 @@
         },
         "config": {
           "element": {
-            "path": "postman/collections/Appraisal Portal API/Auth/01 login-junior-jr-pass123.request.yaml",
+            "path": "postman/AppraisalPortal.postman_collection.json",
             "name": "01 Login - Junior (jr - pass123)",
             "method": "POST"
           },
-          "environment": "postman/environments/Appraisal Portal - Local.environment.yaml",
+          "environment": "postman/AppraisalPortal.postman_environment.json",
           "parseBody": "auto",
           "requestVariables": [
             {
@@ -64,11 +64,11 @@
         },
         "config": {
           "element": {
-            "path": "postman/collections/Appraisal Portal API/Auth/02 login-senior-sr-pass123.request.yaml",
+            "path": "postman/AppraisalPortal.postman_collection.json",
             "name": "02 Login - Senior (sr - pass123)",
             "method": "POST"
           },
-          "environment": "postman/environments/Appraisal Portal - Local.environment.yaml",
+          "environment": "postman/AppraisalPortal.postman_environment.json",
           "parseBody": "auto",
           "requestVariables": [
             {
@@ -96,11 +96,11 @@
         },
         "config": {
           "element": {
-            "path": "postman/collections/Appraisal Portal API/Auth/03 login-team-lead-tl-pass123.request.yaml",
+            "path": "postman/AppraisalPortal.postman_collection.json",
             "name": "03 Login - Team Lead (tl - pass123)",
             "method": "POST"
           },
-          "environment": "postman/environments/Appraisal Portal - Local.environment.yaml",
+          "environment": "postman/AppraisalPortal.postman_environment.json",
           "parseBody": "auto",
           "requestVariables": [
             {
@@ -128,11 +128,11 @@
         },
         "config": {
           "element": {
-            "path": "postman/collections/Appraisal Portal API/Contributions/33 contributions-create-expect-201.request.yaml",
+            "path": "postman/AppraisalPortal.postman_collection.json",
             "name": "33 Contributions - Create (expect 201)",
             "method": "POST"
           },
-          "environment": "postman/environments/Appraisal Portal - Local.environment.yaml",
+          "environment": "postman/AppraisalPortal.postman_environment.json",
           "parseBody": "auto",
           "requestVariables": [
             {
@@ -167,11 +167,11 @@
         },
         "config": {
           "element": {
-            "path": "postman/collections/Appraisal Portal API/Contributions/35 contributions-update-as-senior-exp.request.yaml",
+            "path": "postman/AppraisalPortal.postman_collection.json",
             "name": "35 Contributions - Update as Senior (expect 200)",
             "method": "PUT"
           },
-          "environment": "postman/environments/Appraisal Portal - Local.environment.yaml",
+          "environment": "postman/AppraisalPortal.postman_environment.json",
           "parseBody": "auto",
           "requestVariables": [
             {
@@ -213,11 +213,11 @@
         },
         "config": {
           "element": {
-            "path": "postman/collections/Appraisal Portal API/Contributions/37 contributions-delete-as-junior-exp.request.yaml",
+            "path": "postman/AppraisalPortal.postman_collection.json",
             "name": "37 Contributions - Delete as Junior (expect 403)",
             "method": "DELETE"
           },
-          "environment": "postman/environments/Appraisal Portal - Local.environment.yaml",
+          "environment": "postman/AppraisalPortal.postman_environment.json",
           "parseBody": "auto",
           "requestVariables": [
             {
@@ -259,11 +259,11 @@
         },
         "config": {
           "element": {
-            "path": "postman/collections/Appraisal Portal API/Contributions/38 contributions-delete-as-team-lead.request.yaml",
+            "path": "postman/AppraisalPortal.postman_collection.json",
             "name": "38 Contributions - Delete as Team Lead (expect 204)",
             "method": "DELETE"
           },
-          "environment": "postman/environments/Appraisal Portal - Local.environment.yaml",
+          "environment": "postman/AppraisalPortal.postman_environment.json",
           "parseBody": "auto",
           "requestVariables": [
             {

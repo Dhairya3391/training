@@ -79,7 +79,7 @@ mysql -h 127.0.0.1 -P 3306 -u root -p \
 | Data | `PortalRepository` (MySqlConnector) | `Data/PortalRepository.cs` |
 | Tools — Swagger | Swashbuckle 5.x + Swagger UI | `App_Start/SwaggerConfig.cs` |
 | Tools — Postman | `postman/` | `api-net-framework/postman/` |
-| TEST — complete demo | `TEST.md`, `postman/documents/Test-Runbook.md` | `api-net-framework/TEST.md` |
+| TEST — complete demo | `TEST.md`, `postman/README.md` | `api-net-framework/TEST.md` |
 
 ## 1. Debugging (5 WH)
 
@@ -404,29 +404,21 @@ Demo:
 
 ## 6. Tools — Postman (3 WH)
 
-- Portable copy: `postman/AppraisalPortal.postman_collection.json` +
-  `postman/AppraisalPortal.postman_environment.json`.
-- Local View copy: `postman/collections/Appraisal Portal API/` (schema 3.0, one YAML
-  file per request, saved examples under `.resources/examples/`).
+- `postman/AppraisalPortal.postman_collection.json` +
+  `postman/AppraisalPortal.postman_environment.json` — the whole API in one collection.
 - 51 requests in 8 folders: Auth; Security and Errors; Caching CORS and Versioning;
   Contributions; Files; Reviews; Docs; Data Driven.
 - Small pre-request scripts reset stale tokens, generate a fresh evidence link and
   pass the uploaded `fileId` from the upload request to the download request.
 - Flow: **Start → login jr → login sr → login tl → create → update as senior →
   delete as junior (expected 403, `fail` port) → delete as team lead → viewer**.
-  See `postman/flows/README.md` for the block wiring.
 - Data-driven request 46 runs with `-d postman/data/contributions.csv` or
-  `postman/data/contributions.json`. Postman Datasets are a paid feature, so the
-  workspace intentionally ships only free iteration files.
-- Static Swagger 2.0 snapshots: `postman/specs/appraisal-portal-v1.swagger.json` and
-  `appraisal-portal-v2.swagger.json`.
-- See `postman/README.md` for commands, and `postman/documents/Test-Runbook.md` for
-  the presenter script.
+  `postman/data/contributions.json`.
+- See `postman/README.md` for commands.
 
 ## 7. TEST — complete demo (12 WH)
 
-See `TEST.md` for the checklist and `postman/documents/Test-Runbook.md` for the
-request-by-request script.
+See `TEST.md` for the checklist and `postman/README.md` for the collection commands.
 
 ## Quick endpoint table
 

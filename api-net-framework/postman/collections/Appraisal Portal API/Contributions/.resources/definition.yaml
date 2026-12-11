@@ -1,4 +1,0 @@
-$kind: collection
-name: Contributions
-description: CRUD with role-based authorization and model validation.
-order: 4000
