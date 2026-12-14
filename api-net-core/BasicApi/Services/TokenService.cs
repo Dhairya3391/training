@@ -1,6 +1,8 @@
 using System.Security.Claims;
 using System.Text;
-using BasicApi.Models;
+using BasicApi.Helpers;
+using BasicApi.Models.DTO;
+using BasicApi.Models.POCO;
 using BasicApi.Settings;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
@@ -10,10 +12,13 @@ namespace BasicApi.Services;
 
 public sealed class TokenService(IOptions<JwtOptions> options, PortalService portal)
 {
-    public LoginResponse? Login(string username, string password)
+    public async Task<LoginResponse?> LoginAsync(
+        string username,
+        string password,
+        CancellationToken cancellationToken = default)
     {
-        var user = portal.FindUser(username);
-        if (user is null || user.Password != password)
+        var user = await portal.FindUserAsync(username, cancellationToken);
+        if (user is null || !PasswordHash.Matches(password, user.Password))
         {
             return null;
         }

@@ -1,141 +1,105 @@
-using BasicApi.Models;
+// Module: portal service
+// Purpose: the rules shared by the minimal-API resources.
+// Description: users, contributions and reviews come from MySQL through
+//   DALPortal; review periods stay configuration because they are fixed
+//   windows, not user data. Quarter is derived here, never sent by the client.
+// Original Author: dhairya
+
+using BasicApi.DAL;
+using BasicApi.Models.POCO;
 
 namespace BasicApi.Services;
 
-/// <summary>In-memory portal data and business operations. Singleton: data survives requests.</summary>
-public sealed class PortalService
+/// <summary>DB-backed portal data plus the period/quarter rules.</summary>
+public sealed class PortalService(DALPortal dal)
 {
-    private readonly object _gate = new();
+    #region Private Fields
 
-    private readonly List<PortalUser> _users =
+    private static readonly List<ReviewPeriod> Periods =
     [
-        new(1, "jr", "pass123", "Ajay", EmployeeRole.JuniorDeveloper),
-        new(2, "sr", "pass123", "Sara", EmployeeRole.SeniorDeveloper),
-        new(3, "tl", "pass123", "Tanvi", EmployeeRole.TeamLead),
-        new(4, "pl", "pass123", "Priya", EmployeeRole.ProjectLead)
+        new("Q4 FY26", new DateOnly(2026, 1, 1), new DateOnly(2026, 3, 31), isLocked: true),
+        new("Q1 FY27", new DateOnly(2026, 4, 1), new DateOnly(2026, 6, 30), isLocked: false)
     ];
 
-    private readonly List<ReviewPeriod> _periods =
-    [
-        new("Q4 FY26", new DateOnly(2026, 1, 1), new DateOnly(2026, 3, 31), IsLocked: true),
-        new("Q1 FY27", new DateOnly(2026, 4, 1), new DateOnly(2026, 6, 30), IsLocked: false)
-    ];
+    #endregion
 
-    private readonly List<Contribution> _contributions =
-    [
-        new(1, "ajay", ContributionType.Development, 2.5m, new DateOnly(2026, 5, 12), "Q1 FY27", "https://example.com/evidence/1"),
-        new(2, "ajay", ContributionType.CodeReview, 1.0m, new DateOnly(2026, 6, 3), "Q1 FY27", "https://example.com/evidence/2")
-    ];
+    #region Public Methods
 
-    private readonly List<Review> _reviews =
-    [
-        new(1, "jr", "sr", ReviewDirection.Upward, 4, "Sara helped me a lot with joins.", "Q1 FY27")
-    ];
+    /// <summary>Finds a user by name for login and reviewee checks.</summary>
+    public Task<PortalUser?> FindUserAsync(string username, CancellationToken cancellationToken = default) =>
+        dal.FindUserAsync(username, cancellationToken);
 
-    private int _nextContributionId = 2;
-    private int _nextReviewId = 1;
+    /// <summary>Lists contributions, optionally filtered by developer and quarter.</summary>
+    public Task<List<Contribution>> GetContributionsAsync(
+        string? developer,
+        string? quarter,
+        CancellationToken cancellationToken = default) =>
+        dal.GetContributionsAsync(developer, quarter, cancellationToken);
 
-    public PortalUser? FindUser(string username)
-    {
-        lock (_gate)
-        {
-            return _users.FirstOrDefault(user =>
-                user.Username.Equals(username, StringComparison.OrdinalIgnoreCase));
-        }
-    }
+    /// <summary>Finds one contribution by id.</summary>
+    public Task<Contribution?> FindContributionAsync(int id, CancellationToken cancellationToken = default) =>
+        dal.FindContributionAsync(id, cancellationToken);
 
-    public List<Contribution> GetContributions(string? developer, string? quarter)
-    {
-        lock (_gate)
-        {
-            return _contributions
-                .Where(item => developer is null || item.Developer.Equals(developer, StringComparison.OrdinalIgnoreCase))
-                .Where(item => quarter is null || item.Quarter.Equals(quarter, StringComparison.OrdinalIgnoreCase))
-                .ToList();
-        }
-    }
-
-    public Contribution? FindContribution(int id)
-    {
-        lock (_gate)
-        {
-            return _contributions.FirstOrDefault(item => item.Id == id);
-        }
-    }
-
-    public Contribution AddContribution(
+    /// <summary>Inserts a contribution and returns the new row with its id and quarter.</summary>
+    public async Task<Contribution> AddContributionAsync(
         string developer,
         ContributionType type,
         decimal effort,
         DateOnly workDate,
-        string? evidenceLink)
+        string? evidenceLink,
+        CancellationToken cancellationToken = default)
     {
-        lock (_gate)
-        {
-            var contribution = new Contribution(
-                ++_nextContributionId,
-                developer,
-                type,
-                effort,
-                workDate,
-                QuarterFor(workDate),
-                evidenceLink);
+        var objContribution = new Contribution(
+            0,
+            developer,
+            type,
+            effort,
+            workDate,
+            QuarterFor(workDate),
+            evidenceLink);
 
-            _contributions.Add(contribution);
-            return contribution;
-        }
+        var id = await dal.InsertContributionAsync(objContribution, cancellationToken);
+        return new Contribution(id, developer, type, effort, workDate, objContribution.Quarter, evidenceLink);
     }
 
-    public bool DeleteContribution(int id)
-    {
-        lock (_gate)
-        {
-            return _contributions.RemoveAll(item => item.Id == id) > 0;
-        }
-    }
+    /// <summary>Deletes a contribution. False when the id does not exist.</summary>
+    public Task<bool> DeleteContributionAsync(int id, CancellationToken cancellationToken = default) =>
+        dal.DeleteContributionAsync(id, cancellationToken);
 
-    public List<Review> GetReviews()
-    {
-        lock (_gate)
-        {
-            return _reviews.ToList();
-        }
-    }
+    /// <summary>Lists every review.</summary>
+    public Task<List<Review>> GetReviewsAsync(CancellationToken cancellationToken = default) =>
+        dal.GetReviewsAsync(cancellationToken);
 
-    public Review AddReview(
+    /// <summary>Inserts a review. The reviewer comes from the JWT, not the body.</summary>
+    public async Task<Review> AddReviewAsync(
         string fromUser,
         string toUser,
         ReviewDirection direction,
         int rating,
         string? comment,
-        string period)
+        string period,
+        CancellationToken cancellationToken = default)
     {
-        lock (_gate)
-        {
-            var review = new Review(++_nextReviewId, fromUser, toUser, direction, rating, comment, period);
-            _reviews.Add(review);
-            return review;
-        }
+        var objReview = new Review(0, fromUser, toUser, direction, rating, comment, period);
+        var id = await dal.InsertReviewAsync(objReview, cancellationToken);
+        return new Review(id, fromUser, toUser, direction, rating, comment, period);
     }
 
-    public List<ReviewPeriod> GetPeriods()
-    {
-        lock (_gate)
-        {
-            return _periods.ToList();
-        }
-    }
+    /// <summary>Lists the review windows.</summary>
+    public List<ReviewPeriod> GetPeriods() => Periods.ToList();
 
-    public ReviewPeriod? FindPeriod(string label)
-    {
-        lock (_gate)
-        {
-            return _periods.FirstOrDefault(period =>
-                period.Label.Equals(label, StringComparison.OrdinalIgnoreCase));
-        }
-    }
+    /// <summary>Finds a review window by label, case-insensitive.</summary>
+    public ReviewPeriod? FindPeriod(string label) =>
+        Periods.FirstOrDefault(period =>
+            period.Label.Equals(label, StringComparison.OrdinalIgnoreCase));
 
-    private string QuarterFor(DateOnly workDate) =>
-        _periods.FirstOrDefault(period => workDate >= period.StartDate && workDate <= period.EndDate)?.Label
+    #endregion
+
+    #region Private Methods
+
+    private static string QuarterFor(DateOnly workDate) =>
+        Periods.FirstOrDefault(period => workDate >= period.StartDate && workDate <= period.EndDate)?.Label
         ?? "Unassigned";
+
+    #endregion
 }

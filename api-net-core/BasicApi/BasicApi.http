@@ -1,8 +1,13 @@
 @BasicApi_HostAddress = http://localhost:5025
+@token = paste-token-here
+@categoryId = paste-id
 
 ### App info (conventional route, shows active environment)
 GET {{BasicApi_HostAddress}}/
 Accept: application/json
+
+### Health probe (IIS/nginx/systemd)
+GET {{BasicApi_HostAddress}}/health
 
 ### Login (jr | sr | tl | pl, password: pass123)
 POST {{BasicApi_HostAddress}}/api/v1/auth/login
@@ -15,39 +20,125 @@ Content-Type: application/json
 
 ### Current user
 GET {{BasicApi_HostAddress}}/api/v1/auth/me
-Authorization: Bearer <paste-token>
+Authorization: Bearer {{token}}
 
-### Contributions (filter by developer and/or quarter)
+### Categories — list active (layered controller -> BL -> DB)
+GET {{BasicApi_HostAddress}}/api/v1/categories
+Authorization: Bearer {{token}}
+
+### Categories — include inactive
+GET {{BasicApi_HostAddress}}/api/v1/categories?includeInactive=true
+Authorization: Bearer {{token}}
+
+### Categories — one
+GET {{BasicApi_HostAddress}}/api/v1/categories/1
+Authorization: Bearer {{token}}
+
+### Categories — create (lead only; 201 + Location)
+POST {{BasicApi_HostAddress}}/api/v1/categories
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Demo Category",
+  "description": "smoke test",
+  "displayOrder": 70,
+  "isActive": true
+}
+
+### Categories — duplicate name (409)
+POST {{BasicApi_HostAddress}}/api/v1/categories
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Testing",
+  "displayOrder": 1
+}
+
+### Categories — validation (400, Response envelope)
+POST {{BasicApi_HostAddress}}/api/v1/categories
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "A",
+  "displayOrder": 1000
+}
+
+### Categories — update
+PUT {{BasicApi_HostAddress}}/api/v1/categories/{{categoryId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Demo Category",
+  "description": "updated",
+  "displayOrder": 75,
+  "isActive": false
+}
+
+### Categories — delete (204)
+DELETE {{BasicApi_HostAddress}}/api/v1/categories/{{categoryId}}
+Authorization: Bearer {{token}}
+
+### Minimal API ping (anonymous)
+GET {{BasicApi_HostAddress}}/api/v1/ping
+
+### Contributions — list (filter by developer and/or quarter)
 GET {{BasicApi_HostAddress}}/api/v1/contributions?quarter=Q1%20FY27
-Authorization: Bearer <paste-token>
+Authorization: Bearer {{token}}
 
-### Create contribution (validation + fixed-window rate limit)
+### Contributions — create (validation filter + fixed-window rate limit)
 POST {{BasicApi_HostAddress}}/api/v1/contributions
-Authorization: Bearer <paste-token>
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
   "developer": "ajay",
-  "type": "Development",
-  "effort": 3.5,
-  "workDate": "2026-05-20",
+  "type": "Testing",
+  "effort": 2.0,
+  "workDate": "2026-06-10",
   "evidenceLink": "https://example.com/evidence/3"
 }
 
-### Delete contribution (Leads only, otherwise 403)
+### Contributions — invalid (400 ValidationProblem)
+POST {{BasicApi_HostAddress}}/api/v1/contributions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "developer": "x",
+  "effort": 0
+}
+
+### Contributions — delete (Leads only, otherwise 403)
 DELETE {{BasicApi_HostAddress}}/api/v1/contributions/1
-Authorization: Bearer <paste-token>
+Authorization: Bearer {{token}}
 
 ### Reviews + review periods
 GET {{BasicApi_HostAddress}}/api/v1/reviews
-Authorization: Bearer <paste-token>
+Authorization: Bearer {{token}}
 
 GET {{BasicApi_HostAddress}}/api/v1/reviews/periods
-Authorization: Bearer <paste-token>
+Authorization: Bearer {{token}}
 
-### Submit review (reviewer comes from the token; locked period returns 409)
+### Review — locked period (409)
 POST {{BasicApi_HostAddress}}/api/v1/reviews
-Authorization: Bearer <paste-token>
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "toUser": "sr",
+  "direction": "Upward",
+  "rating": 4,
+  "comment": "Great help with the appraisal queries.",
+  "period": "Q4 FY26"
+}
+
+### Review — valid (201; reviewer comes from the token)
+POST {{BasicApi_HostAddress}}/api/v1/reviews
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -60,6 +151,26 @@ Content-Type: application/json
 
 ### DI lifetimes (call twice: scoped changes per request, singleton does not)
 GET {{BasicApi_HostAddress}}/api/v1/diagnostics/lifetimes
+
+### Request/response facts (with a caller-supplied correlation id)
+GET {{BasicApi_HostAddress}}/api/v1/diagnostics/request
+X-Correlation-ID: demo-42
+
+### JSON — polymorphic events (kind discriminator)
+GET {{BasicApi_HostAddress}}/api/v1/diagnostics/events
+
+### JSON — Utf8JsonWriter stream
+GET {{BasicApi_HostAddress}}/api/v1/diagnostics/json/stream
+
+### JSON — Utf8JsonReader scan
+POST {{BasicApi_HostAddress}}/api/v1/diagnostics/json/scan
+Content-Type: application/json
+
+{
+  "developer": "ajay",
+  "rows": [1, 2],
+  "note": "x"
+}
 
 ### OpenAPI document (Development only)
 GET {{BasicApi_HostAddress}}/openapi/v1.json

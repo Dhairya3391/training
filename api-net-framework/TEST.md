@@ -30,9 +30,9 @@ postman collection run \
   --environment api-net-framework/postman/AppraisalPortal.postman_environment.json
 ```
 
-Expected: **51 requests, 51 test scripts, 113 assertions, 0 failures**.
+Expected: **52 requests, 0 failures**.
 
-## Run order (51 requests, 8 folders)
+## Run order (52 requests, 9 folders)
 
 ### Auth (01–05)
 
@@ -121,7 +121,14 @@ postman collection run \
   -d api-net-framework/postman/data/contributions.csv
 ```
 
-Expected: **4 iterations, 204 requests, 452 assertions, 0 failures**.
+Expected: **4 iterations, 208 requests, 0 failures**.
+
+### Scripts (50)
+
+50. **50 Create contribution with generated data** → **201**. The pre-request script
+    saves `generatedDeveloper`, `generatedWorkDate` and `generatedEvidenceUrl` with
+    `pm.environment.set(...)`; the body uses them and the tests assert the response
+    echoes them.
 
 ## The 12 WH story
 

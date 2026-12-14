@@ -2486,6 +2486,85 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Scripts",
+      "description": "Shows a pre-request script generating variables that the request body uses.",
+      "item": [
+        {
+          "name": "50 Scripts - Create contribution with generated data",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contributions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contributions"
+              ]
+            },
+            "description": "Runs a pre-request script that generates a unique developer, work date and evidence URL, saves them as environment variables, and uses them in the body. The tests check the response echoed them.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"developer\": \"{{generatedDeveloper}}\",\n  \"type\": \"Development\",\n  \"effort\": 4.0,\n  \"workDate\": \"{{generatedWorkDate}}\",\n  \"evidenceLink\": \"{{generatedEvidenceUrl}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Runs before the request. These values are available as {{variables}} in the body.",
+                  "var runId = Date.now();",
+                  "var today = new Date().toISOString().slice(0, 10);",
+                  "",
+                  "pm.environment.set(\"generatedDeveloper\", \"script-user-\" + runId);",
+                  "pm.environment.set(\"generatedWorkDate\", today);",
+                  "pm.environment.set(\"generatedEvidenceUrl\", \"https://example.com/evidence/\" + runId);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Response uses the generated values\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.developer).to.eql(pm.environment.get(\"generatedDeveloper\"));",
+                  "    pm.expect(body.evidenceLink).to.eql(pm.environment.get(\"generatedEvidenceUrl\"));",
+                  "});",
+                  "pm.test(\"Quarter is set\", function () {",
+                  "    pm.expect(pm.response.json().quarter).to.match(/^Q[1-4]$/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

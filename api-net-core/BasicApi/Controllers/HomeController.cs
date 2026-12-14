@@ -1,4 +1,4 @@
-using BasicApi.Models;
+using BasicApi.Models.DTO;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BasicApi.Controllers;
@@ -10,5 +10,6 @@ public sealed class HomeController(IHostEnvironment environment) : Controller
         "Appraisal Portal API (.NET Core)",
         environment.EnvironmentName,
         "/openapi/v1.json",
+        "/scalar/v1",
         "POST /api/v1/auth/login (jr, sr, tl, pl — pass123)"));
 }

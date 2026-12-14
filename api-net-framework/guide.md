@@ -406,10 +406,13 @@ Demo:
 
 - `postman/AppraisalPortal.postman_collection.json` +
   `postman/AppraisalPortal.postman_environment.json` — the whole API in one collection.
-- 51 requests in 8 folders: Auth; Security and Errors; Caching CORS and Versioning;
-  Contributions; Files; Reviews; Docs; Data Driven.
+- 52 requests in 9 folders: Auth; Security and Errors; Caching CORS and Versioning;
+  Contributions; Files; Reviews; Docs; Data Driven; Scripts.
 - Small pre-request scripts reset stale tokens, generate a fresh evidence link and
   pass the uploaded `fileId` from the upload request to the download request.
+- Request 50 is the pre-request script demo: it saves a unique developer, work date
+  and evidence URL with `pm.environment.set(...)`, uses them in the body and asserts
+  the response.
 - Flow: **Start → login jr → login sr → login tl → create → update as senior →
   delete as junior (expected 403, `fail` port) → delete as team lead → viewer**.
 - Data-driven request 46 runs with `-d postman/data/contributions.csv` or
