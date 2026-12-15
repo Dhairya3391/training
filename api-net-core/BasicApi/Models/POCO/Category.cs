@@ -1,7 +1,6 @@
-// Module: category POCO
-// Purpose: the database-shaped category row used by the business layer.
-// Description: OrmLite maps this class to the categories table; DALCategory
-//   maps the same shape by hand with MySqlConnector.
+// Module: Category
+// Purpose: represents a persisted category.
+// Description: part of the appraisal portal API.
 // Original Author: dhairya
 
 using System.ComponentModel.DataAnnotations;
@@ -18,7 +17,6 @@ namespace BasicApi.Models.POCO;
 [OrmAlias("categories")]
 public sealed class Category
 {
-    #region Public Properties
 
     /// <summary>Auto-increment primary key. Zero means "not saved yet".</summary>
     [OrmPrimaryKey, OrmAutoIncrement]
@@ -44,6 +42,4 @@ public sealed class Category
 
     /// <summary>UTC last-write time. Refreshed by Presave on every save.</summary>
     public DateTime ModifiedOn { get; set; }
-
-    #endregion
 }

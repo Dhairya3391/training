@@ -1,3 +1,8 @@
+// Module: CorrelationIdMiddleware
+// Purpose: tracks requests in response headers and logs.
+// Description: part of the appraisal portal API.
+// Original Author: dhairya
+
 using System.Diagnostics;
 
 namespace BasicApi.Middleware;
@@ -6,10 +11,16 @@ namespace BasicApi.Middleware;
 public sealed class CorrelationIdMiddleware(RequestDelegate next, ILogger<CorrelationIdMiddleware> logger)
 {
     public const string HeaderName = "X-Correlation-ID";
+    private const int MaxCorrelationIdLength = 128;
 
     public async Task InvokeAsync(HttpContext context)
     {
-        var correlationId = context.Request.Headers[HeaderName].FirstOrDefault() ?? context.TraceIdentifier;
+        var suppliedId = context.Request.Headers[HeaderName].FirstOrDefault();
+        var correlationId = !string.IsNullOrWhiteSpace(suppliedId)
+            && suppliedId.Length <= MaxCorrelationIdLength
+            && !suppliedId.Any(char.IsControl)
+                ? suppliedId
+                : context.TraceIdentifier;
         context.TraceIdentifier = correlationId;
         context.Response.Headers[HeaderName] = correlationId;
 

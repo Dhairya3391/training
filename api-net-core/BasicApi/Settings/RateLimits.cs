@@ -1,6 +1,6 @@
-// Module: rate limiter policy names
-// Purpose: Names of the rate limiter policies applied to endpoints.
-// Description: Matches the policy names registered in Program.cs.
+// Module: RateLimits
+// Purpose: defines named rate-limit policies.
+// Description: part of the appraisal portal API.
 // Original Author: dhairya
 
 namespace BasicApi.Settings;

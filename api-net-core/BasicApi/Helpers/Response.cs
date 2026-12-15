@@ -1,7 +1,6 @@
-// Module: API response wrapper
-// Purpose: one body shape for every CLCategoryController result.
-// Description: IsError decides success/failure, Message is the human text,
-//   Data carries the POCO or a list of validation errors.
+// Module: Response
+// Purpose: wraps category API responses.
+// Description: part of the appraisal portal API.
 // Original Author: dhairya
 
 namespace BasicApi.Helpers;
@@ -12,7 +11,6 @@ namespace BasicApi.Helpers;
 /// </summary>
 public sealed class Response
 {
-    #region Public Properties
 
     /// <summary>True when the operation failed. Example: false on a successful list.</summary>
     public bool IsError { get; init; }
@@ -22,10 +20,6 @@ public sealed class Response
 
     /// <summary>Category, List&lt;Category&gt; or validation messages. Null when there is nothing to return.</summary>
     public object? Data { get; init; }
-
-    #endregion
-
-    #region Constructors
 
     /// <summary>Creates a success body.</summary>
     /// <param name="data">Payload, e.g. lstCategory.</param>
@@ -38,6 +32,4 @@ public sealed class Response
     /// <param name="data">Optional details, e.g. List&lt;string&gt; validation errors.</param>
     public static Response Fail(string message, object? data = null) =>
         new() { IsError = true, Message = message, Data = data };
-
-    #endregion
 }

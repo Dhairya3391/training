@@ -1,7 +1,6 @@
-// Module: locked review period filter
-// Purpose: block review submissions for unknown or locked periods.
-// Description: minimal API counterpart of the old MVC action filter; runs in
-//   the endpoint filter pipeline before the handler.
+// Module: LockedPeriodEndpointFilter
+// Purpose: rejects review submissions for locked periods.
+// Description: part of the appraisal portal API.
 // Original Author: dhairya
 
 using BasicApi.Models.DTO;
@@ -16,7 +15,6 @@ namespace BasicApi.Filters;
 /// </summary>
 public sealed class LockedPeriodEndpointFilter(PortalService portal) : IEndpointFilter
 {
-    #region Public Methods
 
     /// <summary>
     /// Unknown period -> 400, locked period -> 409, otherwise continue.
@@ -25,7 +23,7 @@ public sealed class LockedPeriodEndpointFilter(PortalService portal) : IEndpoint
         EndpointFilterInvocationContext context,
         EndpointFilterDelegate next)
     {
-        if (context.Arguments.OfType<dtoReview>().FirstOrDefault() is not { } request)
+        if (context.Arguments.OfType<ReviewRequest>().FirstOrDefault() is not { } request)
         {
             return await next(context);
         }
@@ -49,6 +47,4 @@ public sealed class LockedPeriodEndpointFilter(PortalService portal) : IEndpoint
 
         return await next(context);
     }
-
-    #endregion
 }

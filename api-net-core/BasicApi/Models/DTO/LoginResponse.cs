@@ -1,6 +1,6 @@
-// Module: login response model
-// Purpose: Login result returned to the client: token, expiry, role, display name.
-// Description: The token is a JWT signed with JwtOptions.Key.
+// Module: LoginResponse
+// Purpose: returns a JWT and basic account details.
+// Description: part of the appraisal portal API.
 // Original Author: dhairya
 
 namespace BasicApi.Models.DTO;

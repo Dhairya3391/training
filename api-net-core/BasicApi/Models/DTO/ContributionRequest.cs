@@ -1,7 +1,6 @@
-// Module: contribution DTO
-// Purpose: the request shape the contribution endpoints accept.
-// Description: no Id and no Quarter — the server assigns the id and derives
-//   the quarter from WorkDate. Validated by ValidationEndpointFilter.
+// Module: ContributionRequest
+// Purpose: validates contribution creation input.
+// Description: part of the appraisal portal API.
 // Original Author: dhairya
 
 using System.ComponentModel.DataAnnotations;
@@ -10,13 +9,8 @@ using BasicApi.Models.POCO;
 namespace BasicApi.Models.DTO;
 
 /// <summary>Body accepted by POST /api/v1/contributions.</summary>
-public sealed class dtoContribution
+public sealed class ContributionRequest
 {
-    #region Public Properties
-
-    /// <summary>Who did the work. 2-64 characters. Example: "ajay".</summary>
-    [Required, StringLength(64, MinimumLength = 2)]
-    public string Developer { get; init; } = "";
 
     /// <summary>Kind of work. Example: Testing.</summary>
     [Required]
@@ -33,6 +27,4 @@ public sealed class dtoContribution
     /// <summary>Optional link to proof. Maximum 512 characters.</summary>
     [StringLength(512)]
     public string? EvidenceLink { get; init; }
-
-    #endregion
 }

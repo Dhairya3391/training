@@ -1,7 +1,6 @@
-// Module: category BAL
-// Purpose: orchestrate the layer flow between controller, helper and DAL.
-// Description: OrmLite handles point reads, DALCategory handles explicit SQL,
-//   and CategoryHelper owns the validate/presave/after-save steps.
+// Module: BALCategory
+// Purpose: coordinates category validation and persistence.
+// Description: part of the appraisal portal API.
 // Original Author: dhairya
 
 using BasicApi.DAL;
@@ -36,7 +35,6 @@ public sealed class BALCategory(
     CategoryHelper helper,
     IDbConnectionFactory ormLiteFactory)
 {
-    #region Public Methods
 
     /// <summary>Lists categories for the grid. Uses DALCategory's explicit SQL.</summary>
     /// <param name="includeInactive">True also returns switched-off categories.</param>
@@ -58,10 +56,9 @@ public sealed class BALCategory(
     }
 
     /// <summary>
-    /// Full save pipeline: ValidateBeforePresave -> Presave ->
-    /// ValidateBeforeSave -> unique check -> Save -> AfterSave.
+    /// Validates, maps, checks uniqueness and persists a category.
     /// </summary>
-    public async Task<CategoryResult> SaveAsync(dtoCategory objDto, CancellationToken cancellationToken)
+    public async Task<CategoryResult> SaveAsync(CategoryRequest objDto, CancellationToken cancellationToken)
     {
         var errors = helper.ValidateBeforePresave(objDto);
         if (errors.Count > 0)
@@ -81,19 +78,25 @@ public sealed class BALCategory(
                 StatusCodes.Status400BadRequest);
         }
 
+        var isUpdate = objCategory.Id > 0;
+        var existing = isUpdate ? await FindAsync(objCategory.Id, cancellationToken) : null;
+        if (isUpdate && existing is null)
+        {
+            return new CategoryResult(
+                Response.Fail($"Category {objCategory.Id} was not found."),
+                StatusCodes.Status404NotFound);
+        }
+
+        if (existing is not null)
+        {
+            objCategory.CreatedOn = existing.CreatedOn;
+        }
+
         if (await NameExistsAsync(objCategory.Name, objCategory.Id, cancellationToken))
         {
             return new CategoryResult(
                 Response.Fail($"Category name '{objCategory.Name}' already exists."),
                 StatusCodes.Status409Conflict);
-        }
-
-        var isUpdate = objCategory.Id > 0;
-        if (isUpdate && await FindAsync(objCategory.Id, cancellationToken) is null)
-        {
-            return new CategoryResult(
-                Response.Fail($"Category {objCategory.Id} was not found."),
-                StatusCodes.Status404NotFound);
         }
 
         var savedId = 0;
@@ -110,6 +113,12 @@ public sealed class BALCategory(
                 StatusCodes.Status409Conflict);
         }
 
+        if (savedId == 0 && isUpdate && await FindAsync(objCategory.Id, cancellationToken) is not null)
+        {
+            // MySQL reports zero changed rows when a PUT leaves the row unchanged.
+            savedId = objCategory.Id;
+        }
+
         if (savedId == 0)
         {
             return new CategoryResult(
@@ -118,14 +127,12 @@ public sealed class BALCategory(
         }
 
         objCategory.Id = savedId;
-        await helper.AfterSaveAsync(objCategory, isUpdate ? "Update" : "Insert", cancellationToken);
-
         return new CategoryResult(
             Response.Ok(objCategory, isUpdate ? "Category updated." : "Category created."),
             isUpdate ? StatusCodes.Status200OK : StatusCodes.Status201Created);
     }
 
-    /// <summary>Delete pipeline: find -> delete -> AfterSave audit.</summary>
+    /// <summary>Deletes an existing category.</summary>
     public async Task<CategoryResult> DeleteAsync(int id, CancellationToken cancellationToken)
     {
         var objCategory = await FindAsync(id, cancellationToken);
@@ -143,15 +150,10 @@ public sealed class BALCategory(
                 StatusCodes.Status404NotFound);
         }
 
-        await helper.AfterSaveAsync(objCategory, "Delete", cancellationToken);
         return new CategoryResult(
             Response.Ok(null, "Category deleted."),
             StatusCodes.Status204NoContent);
     }
-
-    #endregion
-
-    #region Private Methods
 
     private async Task<Category?> FindAsync(int id, CancellationToken cancellationToken)
     {
@@ -164,6 +166,4 @@ public sealed class BALCategory(
         using var dbConnection = await ormLiteFactory.OpenDbConnectionAsync(cancellationToken);
         return await dbConnection.ExistsAsync<Category>(category => category.Name == name && category.Id != id, cancellationToken);
     }
-
-    #endregion
 }

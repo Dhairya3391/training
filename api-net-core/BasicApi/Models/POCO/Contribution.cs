@@ -1,6 +1,6 @@
-// Module: contribution model
-// Purpose: One contribution row. Example: ajay, Development, 2.5h, Q1 FY27.
-// Description: Response shape from the minimal API; stored in memory by PortalService.
+// Module: Contribution
+// Purpose: represents a persisted contribution.
+// Description: part of the appraisal portal API.
 // Original Author: dhairya
 
 namespace BasicApi.Models.POCO;

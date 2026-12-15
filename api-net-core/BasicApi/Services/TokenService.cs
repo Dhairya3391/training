@@ -1,3 +1,8 @@
+// Module: TokenService
+// Purpose: validates demo credentials and issues JWTs.
+// Description: part of the appraisal portal API.
+// Original Author: dhairya
+
 using System.Security.Claims;
 using System.Text;
 using BasicApi.Helpers;
@@ -18,7 +23,7 @@ public sealed class TokenService(IOptions<JwtOptions> options, PortalService por
         CancellationToken cancellationToken = default)
     {
         var user = await portal.FindUserAsync(username, cancellationToken);
-        if (user is null || !PasswordHash.Matches(password, user.Password))
+        if (user is null || !PasswordHash.Verify(user.Username, user.PasswordHash, password))
         {
             return null;
         }

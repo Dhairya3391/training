@@ -1,6 +1,6 @@
-// Module: contribution type enum
-// Purpose: the kind of work a contribution row records.
-// Description: Serialized as a string by JsonStringEnumConverter, e.g. "Testing".
+// Module: ContributionType
+// Purpose: defines contribution categories.
+// Description: part of the appraisal portal API.
 // Original Author: dhairya
 
 namespace BasicApi.Models.POCO;

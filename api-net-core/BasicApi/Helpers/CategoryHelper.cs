@@ -1,7 +1,6 @@
-// Module: category save pipeline
-// Purpose: the validate -> presave -> validate -> save -> after-save steps.
-// Description: DTO rules run before mapping, POCO rules run after, and
-//   AfterSave writes the audit row in another table.
+// Module: CategoryHelper
+// Purpose: maps and validates category writes.
+// Description: part of the appraisal portal API.
 // Original Author: dhairya
 
 using System.ComponentModel.DataAnnotations;
@@ -11,20 +10,16 @@ using BasicApi.Models.POCO;
 
 namespace BasicApi.Helpers;
 
-/// <summary>
-/// The reusable save helper from the layer diagram. It only knows categories;
-/// BALCategory owns the request flow and DAL calls are delegated to DALCategory.
-/// </summary>
+/// <summary>Maps category requests and validates the persisted model.</summary>
 public sealed class CategoryHelper(DALCategory db)
 {
-    #region Public Methods
 
     /// <summary>
     /// ValidateBeforePresave: DTO-level rules. Runs before any POCO exists.
     /// </summary>
     /// <param name="objDto">Input from the controller, e.g. Name "Testing".</param>
     /// <returns>Error messages; empty means the DTO is valid.</returns>
-    public List<string> ValidateBeforePresave(dtoCategory objDto)
+    public List<string> ValidateBeforePresave(CategoryRequest objDto)
     {
         var results = new List<ValidationResult>();
         Validator.TryValidateObject(
@@ -44,7 +39,7 @@ public sealed class CategoryHelper(DALCategory db)
     /// </summary>
     /// <param name="objDto">Validated DTO input.</param>
     /// <returns>A Category ready for ValidateBeforeSave.</returns>
-    public Category Presave(dtoCategory objDto)
+    public Category Presave(CategoryRequest objDto)
     {
         var now = DateTime.UtcNow;
 
@@ -98,17 +93,4 @@ public sealed class CategoryHelper(DALCategory db)
     public Task<bool> DeleteAsync(int id, CancellationToken cancellationToken) =>
         db.DeleteAsync(id, cancellationToken);
 
-    /// <summary>
-    /// AfterSave: updates the audit table after the category write succeeds.
-    /// </summary>
-    /// <param name="objCategory">Saved row, including its new Id.</param>
-    /// <param name="action">Insert, Update or Delete.</param>
-    public Task AfterSaveAsync(Category objCategory, string action, CancellationToken cancellationToken) =>
-        db.AddAuditAsync(
-            objCategory.Id,
-            action,
-            $"{action} {objCategory.Name} (active={objCategory.IsActive}).",
-            cancellationToken);
-
-    #endregion
 }

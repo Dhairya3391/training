@@ -1,8 +1,6 @@
-// Module: category DAL
-// Purpose: every SQL statement that touches the categories table.
-// Description: explicit parameterised MySqlConnector queries plus schema and
-//   seed. OrmLite point reads live in BALCategory; this class keeps the SQL
-//   visible where the query matters.
+// Module: DALCategory
+// Purpose: persists categories in MySQL.
+// Description: part of the appraisal portal API.
 // Original Author: dhairya
 
 using BasicApi.Models.POCO;
@@ -16,13 +14,8 @@ namespace BasicApi.DAL;
 /// </summary>
 public sealed class DALCategory
 {
-    #region Private Fields
 
     private readonly string _connectionString;
-
-    #endregion
-
-    #region Constructors
 
     /// <summary>
     /// Reads ConnectionStrings:Portal once. A missing connection string fails
@@ -34,13 +27,8 @@ public sealed class DALCategory
             ?? throw new InvalidOperationException("ConnectionStrings:Portal is required.");
     }
 
-    #endregion
-
-    #region Public Methods
-
     /// <summary>
-    /// Creates the categories and category_audit tables, then seeds the six
-    /// contribution buckets when the table is empty. Called once at startup.
+    /// Creates the tables required by the category feature.
     /// </summary>
     public async Task EnsureSchemaAsync(CancellationToken cancellationToken = default)
     {
@@ -55,15 +43,6 @@ public sealed class DALCategory
                 ModifiedOn DATETIME(6) NOT NULL,
                 UNIQUE KEY UX_categories_Name (Name)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-            CREATE TABLE IF NOT EXISTS category_audit (
-                Id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-                CategoryId INT NOT NULL,
-                Action VARCHAR(16) NOT NULL,
-                Message VARCHAR(256) NOT NULL,
-                CreatedOn DATETIME(6) NOT NULL,
-                KEY IX_category_audit_CategoryId (CategoryId)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
             """;
 
         await using var connection = new MySqlConnection(_connectionString);
@@ -74,25 +53,22 @@ public sealed class DALCategory
             await schemaCommand.ExecuteNonQueryAsync(cancellationToken);
         }
 
-        await using var countCommand = new MySqlCommand("SELECT COUNT(*) FROM categories;", connection);
-        var count = Convert.ToInt32(await countCommand.ExecuteScalarAsync(cancellationToken));
-        if (count > 0)
-        {
-            return;
-        }
+    }
 
-        const string seed = """
+    public async Task SeedDemoDataAsync(CancellationToken cancellationToken = default)
+    {
+        const string sql = """
             INSERT INTO categories (Name, Description, DisplayOrder, IsActive, CreatedOn, ModifiedOn) VALUES
                 ('Development', 'Feature and bug-fix work', 10, 1, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)),
                 ('Testing', 'Manual and regression testing', 20, 1, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)),
                 ('CodeReview', 'Peer review of changes', 30, 1, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)),
-                ('Documentation', 'Notes, guides and README updates', 40, 1, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)),
-                ('Research', 'Spikes and technical investigation', 50, 1, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)),
-                ('Other', 'Anything that does not fit above', 60, 1, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6));
+                ('Documentation', 'Notes and guides', 40, 1, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+            ON DUPLICATE KEY UPDATE Id = Id;
             """;
-
-        await using var seedCommand = new MySqlCommand(seed, connection);
-        await seedCommand.ExecuteNonQueryAsync(cancellationToken);
+        await using var connection = new MySqlConnection(_connectionString);
+        await connection.OpenAsync(cancellationToken);
+        await using var command = new MySqlCommand(sql, connection);
+        await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
     /// <summary>
@@ -184,31 +160,6 @@ public sealed class DALCategory
         return await command.ExecuteNonQueryAsync(cancellationToken) > 0;
     }
 
-    /// <summary>
-    /// AfterSave: writes the audit row that used to be "update another table".
-    /// Kept in its own method so a failure here never hides a saved category.
-    /// </summary>
-    public async Task AddAuditAsync(int categoryId, string action, string message, CancellationToken cancellationToken = default)
-    {
-        const string sql = """
-            INSERT INTO category_audit (CategoryId, Action, Message, CreatedOn)
-            VALUES (@categoryId, @action, @message, UTC_TIMESTAMP(6));
-            """;
-
-        await using var connection = new MySqlConnection(_connectionString);
-        await connection.OpenAsync(cancellationToken);
-        await using var command = new MySqlCommand(sql, connection);
-        command.Parameters.AddWithValue("@categoryId", categoryId);
-        command.Parameters.AddWithValue("@action", action);
-        command.Parameters.AddWithValue("@message", message);
-
-        await command.ExecuteNonQueryAsync(cancellationToken);
-    }
-
-    #endregion
-
-    #region Private Methods
-
     private static void AddWriteParameters(MySqlCommand command, Category objCategory)
     {
         command.Parameters.AddWithValue("@name", objCategory.Name);
@@ -218,6 +169,4 @@ public sealed class DALCategory
         command.Parameters.AddWithValue("@createdOn", objCategory.CreatedOn);
         command.Parameters.AddWithValue("@modifiedOn", objCategory.ModifiedOn);
     }
-
-    #endregion
 }

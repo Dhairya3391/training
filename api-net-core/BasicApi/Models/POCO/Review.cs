@@ -1,6 +1,6 @@
-// Module: review model
-// Purpose: One review row. Direction is upward, downward or peer.
-// Description: Response shape from the minimal API; reviewer comes from the token.
+// Module: Review
+// Purpose: represents a persisted review.
+// Description: part of the appraisal portal API.
 // Original Author: dhairya
 
 namespace BasicApi.Models.POCO;

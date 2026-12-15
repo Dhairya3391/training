@@ -1,31 +1,19 @@
-// Module: demo password hashing
-// Purpose: keep the password column out of the API and out of logs.
-// Description: lower-case hex SHA-256, compared in constant time. The demo
-//   users all share "pass123"; the seed writes the hash, never the plain text.
+// Module: PasswordHash
+// Purpose: hashes and verifies demo passwords.
+// Description: part of the appraisal portal API.
 // Original Author: dhairya
 
-using System.Security.Cryptography;
-using System.Text;
+using Microsoft.AspNetCore.Identity;
 
 namespace BasicApi.Helpers;
 
-/// <summary>SHA-256 helper for the demo user table.</summary>
+/// <summary>Uses ASP.NET Core's salted, adaptive password hash format.</summary>
 public static class PasswordHash
 {
-    #region Public Methods
+    private static readonly PasswordHasher<string> Hasher = new();
 
-    /// <summary>Returns the lower-case hex SHA-256 of a password.</summary>
-    public static string Compute(string password) =>
-        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(password))).ToLowerInvariant();
+    public static string Hash(string username, string password) => Hasher.HashPassword(username, password);
 
-    /// <summary>Compares a password with a stored hash without leaking timing.</summary>
-    public static bool Matches(string password, string hash) =>
-        CryptographicOperations.FixedTimeEquals(
-            Encoding.UTF8.GetBytes(Compute(password)),
-            Encoding.UTF8.GetBytes(hash));
-
-    #endregion
+    public static bool Verify(string username, string hash, string password) =>
+        Hasher.VerifyHashedPassword(username, hash, password) != PasswordVerificationResult.Failed;
 }
-
-// shortcut: SHA-256 without a salt is demo-only; use PBKDF2/Argon2 or
-// ASP.NET Core Identity's PasswordHasher when real accounts are stored.

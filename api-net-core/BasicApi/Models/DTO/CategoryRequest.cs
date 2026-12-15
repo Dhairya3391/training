@@ -1,7 +1,6 @@
-// Module: category DTO
-// Purpose: the request shape the category endpoints accept.
-// Description: no Id on create, no timestamps, no database attributes. The
-//   DTO is validated before Presave turns it into a Category POCO.
+// Module: CategoryRequest
+// Purpose: validates category create and update input.
+// Description: part of the appraisal portal API.
 // Original Author: dhairya
 
 using System.ComponentModel.DataAnnotations;
@@ -12,9 +11,8 @@ namespace BasicApi.Models.DTO;
 /// Category create/update payload. Data annotations cover the cheap rules;
 /// the database rules (unique name, existing row) live in BALCategory.
 /// </summary>
-public sealed class dtoCategory
+public sealed class CategoryRequest
 {
-    #region Public Properties
 
     /// <summary>Zero or omitted = create; an existing id = update. Example: 2.</summary>
     public int Id { get; set; }
@@ -33,6 +31,4 @@ public sealed class dtoCategory
 
     /// <summary>Whether the category appears in the active list. Example: true.</summary>
     public bool IsActive { get; init; } = true;
-
-    #endregion
 }

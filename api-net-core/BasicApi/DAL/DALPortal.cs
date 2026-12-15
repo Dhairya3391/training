@@ -1,7 +1,6 @@
-// Module: portal DAL
-// Purpose: MySQL persistence for users, contributions and reviews.
-// Description: schema, seed and one parameterised statement per query/
-//   command, using MySqlConnector directly. Categories keep their own DAL.
+// Module: DALPortal
+// Purpose: persists users, contributions and reviews in MySQL.
+// Description: part of the appraisal portal API.
 // Original Author: dhairya
 
 using BasicApi.Helpers;
@@ -16,22 +15,8 @@ namespace BasicApi.DAL;
 /// </summary>
 public sealed class DALPortal
 {
-    #region Private Fields
 
     private readonly string _connectionString;
-
-    /// <summary>Demo users all share the same password; only the hash is stored.</summary>
-    private static readonly (string Username, string DisplayName, EmployeeRole Role)[] SeedUsers =
-    [
-        ("jr", "Ajay", EmployeeRole.JuniorDeveloper),
-        ("sr", "Sara", EmployeeRole.SeniorDeveloper),
-        ("tl", "Tanvi", EmployeeRole.TeamLead),
-        ("pl", "Priya", EmployeeRole.ProjectLead)
-    ];
-
-    #endregion
-
-    #region Constructors
 
     /// <summary>Reads ConnectionStrings:Portal once, so a bad config fails at startup.</summary>
     public DALPortal(IConfiguration configuration)
@@ -40,13 +25,8 @@ public sealed class DALPortal
             ?? throw new InvalidOperationException("ConnectionStrings:Portal is required.");
     }
 
-    #endregion
-
-    #region Public Methods
-
     /// <summary>
-    /// Creates the users, contributions and reviews tables and seeds demo rows
-    /// when each table is empty. Called once at startup.
+    /// Creates the tables used by the portal.
     /// </summary>
     public async Task EnsureSchemaAsync(CancellationToken cancellationToken = default)
     {
@@ -91,9 +71,15 @@ public sealed class DALPortal
             await schemaCommand.ExecuteNonQueryAsync(cancellationToken);
         }
 
+    }
+
+    public async Task SeedDemoDataAsync(string reviewPeriod, CancellationToken cancellationToken = default)
+    {
+        await using var connection = new MySqlConnection(_connectionString);
+        await connection.OpenAsync(cancellationToken);
         await SeedUsersAsync(connection, cancellationToken);
         await SeedContributionsAsync(connection, cancellationToken);
-        await SeedReviewsAsync(connection, cancellationToken);
+        await SeedReviewsAsync(connection, reviewPeriod, cancellationToken);
     }
 
     /// <summary>Finds a user by name. Returns the stored hash, never the plain password.</summary>
@@ -283,23 +269,23 @@ public sealed class DALPortal
         return Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken));
     }
 
-    #endregion
-
-    #region Private Methods
+    private static readonly (string Username, string DisplayName, EmployeeRole Role)[] SeedUsers =
+    [
+        ("jr", "Ajay", EmployeeRole.JuniorDeveloper),
+        ("sr", "Sara", EmployeeRole.SeniorDeveloper),
+        ("tl", "Tanvi", EmployeeRole.TeamLead),
+        ("pl", "Priya", EmployeeRole.ProjectLead)
+    ];
 
     private async Task SeedUsersAsync(MySqlConnection connection, CancellationToken cancellationToken)
     {
-        await using (var countCommand = new MySqlCommand("SELECT COUNT(*) FROM users;", connection))
-        {
-            if (Convert.ToInt32(await countCommand.ExecuteScalarAsync(cancellationToken)) > 0)
-            {
-                return;
-            }
-        }
-
         const string sql = """
             INSERT INTO users (Username, DisplayName, PasswordHash, Role)
-            VALUES (@username, @displayName, @passwordHash, @role);
+            VALUES (@username, @displayName, @passwordHash, @role)
+            ON DUPLICATE KEY UPDATE
+                DisplayName = @displayName,
+                PasswordHash = @passwordHash,
+                Role = @role;
             """;
 
         foreach (var (username, displayName, role) in SeedUsers)
@@ -307,7 +293,7 @@ public sealed class DALPortal
             await using var command = new MySqlCommand(sql, connection);
             command.Parameters.AddWithValue("@username", username);
             command.Parameters.AddWithValue("@displayName", displayName);
-            command.Parameters.AddWithValue("@passwordHash", PasswordHash.Compute("pass123"));
+            command.Parameters.AddWithValue("@passwordHash", PasswordHash.Hash(username, "pass123"));
             command.Parameters.AddWithValue("@role", (int)role);
             await command.ExecuteNonQueryAsync(cancellationToken);
         }
@@ -325,15 +311,18 @@ public sealed class DALPortal
             INSERT INTO contributions
                 (Developer, ContributionType, Effort, WorkDate, Quarter, EvidenceLink)
             VALUES
-                ('ajay', 0, 2.50, '2026-05-12', 'Q1 FY27', 'https://example.com/evidence/1'),
-                ('ajay', 2, 1.00, '2026-06-03', 'Q1 FY27', 'https://example.com/evidence/2');
+                ('jr', 0, 2.50, '2026-05-12', 'Q1 FY27', 'https://example.com/evidence/1'),
+                ('jr', 2, 1.00, '2026-06-03', 'Q1 FY27', 'https://example.com/evidence/2');
             """;
 
         await using var command = new MySqlCommand(sql, connection);
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
-    private async Task SeedReviewsAsync(MySqlConnection connection, CancellationToken cancellationToken)
+    private async Task SeedReviewsAsync(
+        MySqlConnection connection,
+        string reviewPeriod,
+        CancellationToken cancellationToken)
     {
         await using var countCommand = new MySqlCommand("SELECT COUNT(*) FROM reviews;", connection);
         if (Convert.ToInt32(await countCommand.ExecuteScalarAsync(cancellationToken)) > 0)
@@ -343,12 +332,11 @@ public sealed class DALPortal
 
         const string sql = """
             INSERT INTO reviews (FromUser, ToUser, Direction, Rating, Comment, ReviewPeriod)
-            VALUES ('jr', 'sr', 0, 4, 'Sara helped me a lot with joins.', 'Q1 FY27');
+            VALUES ('jr', 'sr', 0, 4, 'Sara helped me a lot with joins.', @reviewPeriod);
             """;
 
         await using var command = new MySqlCommand(sql, connection);
+        command.Parameters.AddWithValue("@reviewPeriod", reviewPeriod);
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
-
-    #endregion
 }

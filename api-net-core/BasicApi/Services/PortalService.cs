@@ -1,8 +1,6 @@
-// Module: portal service
-// Purpose: the rules shared by the minimal-API resources.
-// Description: users, contributions and reviews come from MySQL through
-//   DALPortal; review periods stay configuration because they are fixed
-//   windows, not user data. Quarter is derived here, never sent by the client.
+// Module: PortalService
+// Purpose: applies contribution and review rules.
+// Description: part of the appraisal portal API.
 // Original Author: dhairya
 
 using BasicApi.DAL;
@@ -13,17 +11,6 @@ namespace BasicApi.Services;
 /// <summary>DB-backed portal data plus the period/quarter rules.</summary>
 public sealed class PortalService(DALPortal dal)
 {
-    #region Private Fields
-
-    private static readonly List<ReviewPeriod> Periods =
-    [
-        new("Q4 FY26", new DateOnly(2026, 1, 1), new DateOnly(2026, 3, 31), isLocked: true),
-        new("Q1 FY27", new DateOnly(2026, 4, 1), new DateOnly(2026, 6, 30), isLocked: false)
-    ];
-
-    #endregion
-
-    #region Public Methods
 
     /// <summary>Finds a user by name for login and reviewee checks.</summary>
     public Task<PortalUser?> FindUserAsync(string username, CancellationToken cancellationToken = default) =>
@@ -86,20 +73,41 @@ public sealed class PortalService(DALPortal dal)
     }
 
     /// <summary>Lists the review windows.</summary>
-    public List<ReviewPeriod> GetPeriods() => Periods.ToList();
+    public List<ReviewPeriod> GetPeriods()
+    {
+        var current = FiscalPeriod(DateOnly.FromDateTime(DateTime.UtcNow));
+        var previous = FiscalPeriod(current.StartDate.AddDays(-1));
+
+        return
+        [
+            new ReviewPeriod(previous.Label, previous.StartDate, previous.EndDate, isLocked: true),
+            current
+        ];
+    }
 
     /// <summary>Finds a review window by label, case-insensitive.</summary>
     public ReviewPeriod? FindPeriod(string label) =>
-        Periods.FirstOrDefault(period =>
+        GetPeriods().FirstOrDefault(period =>
             period.Label.Equals(label, StringComparison.OrdinalIgnoreCase));
 
-    #endregion
+    private static string QuarterFor(DateOnly workDate) => FiscalPeriod(workDate).Label;
 
-    #region Private Methods
+    private static ReviewPeriod FiscalPeriod(DateOnly date)
+    {
+        var quarter = ((date.Month + 8) % 12) / 3 + 1;
+        var fiscalYear = date.Month >= 4 ? date.Year + 1 : date.Year;
+        var start = quarter switch
+        {
+            1 => new DateOnly(fiscalYear - 1, 4, 1),
+            2 => new DateOnly(fiscalYear - 1, 7, 1),
+            3 => new DateOnly(fiscalYear - 1, 10, 1),
+            _ => new DateOnly(fiscalYear, 1, 1)
+        };
 
-    private static string QuarterFor(DateOnly workDate) =>
-        Periods.FirstOrDefault(period => workDate >= period.StartDate && workDate <= period.EndDate)?.Label
-        ?? "Unassigned";
-
-    #endregion
+        return new ReviewPeriod(
+            $"Q{quarter} FY{fiscalYear % 100:00}",
+            start,
+            start.AddMonths(3).AddDays(-1),
+            isLocked: false);
+    }
 }

@@ -1,3 +1,8 @@
+// Module: AuthController
+// Purpose: handles login and current-user requests.
+// Description: part of the appraisal portal API.
+// Original Author: dhairya
+
 using BasicApi.Models.DTO;
 using BasicApi.Models.POCO;
 using BasicApi.Settings;
@@ -15,14 +20,13 @@ public sealed class AuthController(TokenService tokens) : ControllerBase
     [HttpPost("login")]
     [AllowAnonymous]
     [EnableRateLimiting(RateLimits.Login)]
-    public async Task<IActionResult> Login(dtoLogin request, CancellationToken cancellationToken)
+    public async Task<IActionResult> Login(LoginRequest request, CancellationToken cancellationToken)
     {
         var response = await tokens.LoginAsync(request.Username, request.Password, cancellationToken);
         return response is null
             ? Problem(
                 statusCode: StatusCodes.Status401Unauthorized,
-                title: "Invalid credentials",
-                detail: "Demo users: jr, sr, tl, pl — password 'pass123'.")
+                title: "Invalid username or password")
             : Ok(response);
     }
 

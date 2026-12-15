@@ -1,147 +1,72 @@
-// Module: portal minimal APIs
-// Purpose: the contributions and reviews resources in MapGet/MapPost style.
-// Description: binding, typed results, endpoint filters, rate limiting and
-//   JWT policies all live here; the old MVC controllers for these two
-//   resources were replaced by this group.
+// Module: PortalEndpoints
+// Purpose: maps contribution and review minimal API routes.
+// Description: part of the appraisal portal API.
 // Original Author: dhairya
 
 using System.Security.Claims;
 using BasicApi.Filters;
 using BasicApi.Models.DTO;
-using BasicApi.Models.POCO;
 using BasicApi.Services;
 using BasicApi.Settings;
-using Microsoft.AspNetCore.Mvc;
 
 namespace BasicApi.Minimal;
 
-/// <summary>
-/// Minimal API endpoint group for the portal's two write-heavy resources.
-/// Keeping them together makes the filter/limiter wiring easy to read.
-/// </summary>
 public static class PortalEndpoints
 {
-    #region Public Methods
-
-    /// <summary>
-    /// Maps /api/v1/contributions and /api/v1/reviews. Called from Program.cs
-    /// after controllers so both routing styles share the same pipeline.
-    /// </summary>
     public static IEndpointRouteBuilder MapPortalEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/v1")
-            .WithTags("Portal (minimal API)");
+        var api = app.MapGroup("/api/v1").RequireAuthorization();
 
-        group.MapGet("/ping", () => Results.Ok(new { message = "pong", at = DateTimeOffset.UtcNow }))
-            .WithName("Ping")
-            .WithSummary("Anonymous minimal API probe.")
-            .AllowAnonymous();
+        api.MapGet("/contributions", async (
+            string? developer, string? quarter, PortalService portal, CancellationToken ct) =>
+            Results.Ok(await portal.GetContributionsAsync(developer, quarter, ct)));
 
-        group.MapGet("/contributions", async (
-                [FromQuery] string? developer,
-                [FromQuery] string? quarter,
-                PortalService portal,
-                CancellationToken cancellationToken) =>
-                Results.Ok(await portal.GetContributionsAsync(developer, quarter, cancellationToken)))
-            .WithName("GetContributions")
-            .WithSummary("List contributions, optionally filtered by developer and quarter.")
-            .RequireAuthorization();
+        api.MapGet("/contributions/{id:int:min(1)}", async (
+            int id, PortalService portal, CancellationToken ct) =>
+        {
+            var contribution = await portal.FindContributionAsync(id, ct);
+            return contribution is null ? Results.NotFound() : Results.Ok(contribution);
+        });
 
-        group.MapGet("/contributions/{id:int:min(1)}", async (
-                int id,
-                PortalService portal,
-                CancellationToken cancellationToken) =>
-            {
-                var contribution = await portal.FindContributionAsync(id, cancellationToken);
-                return contribution is null
-                    ? Results.Problem(
-                        statusCode: StatusCodes.Status404NotFound,
-                        title: "Contribution not found",
-                        detail: $"No contribution with id {id}.")
-                    : Results.Ok(contribution);
-            })
-            .WithName("GetContribution")
-            .RequireAuthorization();
+        api.MapPost("/contributions", async (
+            ContributionRequest request, ClaimsPrincipal user, PortalService portal, CancellationToken ct) =>
+        {
+            var contribution = await portal.AddContributionAsync(
+                user.Identity!.Name!, request.Type!.Value, request.Effort,
+                request.WorkDate!.Value, request.EvidenceLink, ct);
+            return Results.Created($"/api/v1/contributions/{contribution.Id}", contribution);
+        })
+        .AddEndpointFilter<ValidationEndpointFilter<ContributionRequest>>()
+        .RequireRateLimiting(RateLimits.Writes);
 
-        group.MapPost("/contributions", async (
-                dtoContribution request,
-                PortalService portal,
-                CancellationToken cancellationToken) =>
-            {
-                var contribution = await portal.AddContributionAsync(
-                    request.Developer.Trim(),
-                    request.Type!.Value,
-                    request.Effort,
-                    request.WorkDate!.Value,
-                    request.EvidenceLink,
-                    cancellationToken);
-
-                return Results.Created($"/api/v1/contributions/{contribution.Id}", contribution);
-            })
-            .WithName("CreateContribution")
-            .WithSummary("Create a contribution. Validation runs in an endpoint filter.")
-            .AddEndpointFilter<ValidationEndpointFilter<dtoContribution>>()
-            .RequireAuthorization()
-            .RequireRateLimiting(RateLimits.Writes);
-
-        group.MapDelete("/contributions/{id:int:min(1)}", async (
-                int id,
-                PortalService portal,
-                CancellationToken cancellationToken) =>
-                await portal.DeleteContributionAsync(id, cancellationToken)
-                    ? Results.NoContent()
-                    : Results.Problem(
-                        statusCode: StatusCodes.Status404NotFound,
-                        title: "Contribution not found",
-                        detail: $"No contribution with id {id}."))
-            .WithName("DeleteContribution")
+        api.MapDelete("/contributions/{id:int:min(1)}", async (
+            int id, PortalService portal, CancellationToken ct) =>
+            await portal.DeleteContributionAsync(id, ct)
+                ? Results.NoContent()
+                : Results.NotFound())
             .RequireAuthorization(Policies.Leads);
 
-        group.MapGet("/reviews", async (PortalService portal, CancellationToken cancellationToken) =>
-                Results.Ok(await portal.GetReviewsAsync(cancellationToken)))
-            .WithName("GetReviews")
-            .RequireAuthorization();
+        api.MapGet("/reviews", async (PortalService portal, CancellationToken ct) =>
+            Results.Ok(await portal.GetReviewsAsync(ct)));
+        api.MapGet("/reviews/periods", (PortalService portal) => Results.Ok(portal.GetPeriods()));
 
-        group.MapGet("/reviews/periods", (PortalService portal) =>
-                Results.Ok(portal.GetPeriods()))
-            .WithName("GetReviewPeriods")
-            .RequireAuthorization();
+        api.MapPost("/reviews", async (
+            ReviewRequest request, ClaimsPrincipal user, PortalService portal, CancellationToken ct) =>
+        {
+            var reviewee = await portal.FindUserAsync(request.ToUser, ct);
+            if (reviewee is null) return Results.Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: "Unknown reviewee");
 
-        group.MapPost("/reviews", async (
-                dtoReview request,
-                ClaimsPrincipal user,
-                PortalService portal,
-                CancellationToken cancellationToken) =>
-            {
-                var toUser = await portal.FindUserAsync(request.ToUser, cancellationToken);
-                if (toUser is null)
-                {
-                    return Results.Problem(
-                        statusCode: StatusCodes.Status400BadRequest,
-                        title: "Unknown reviewee",
-                        detail: $"User '{request.ToUser}' does not exist.");
-                }
-
-                var review = await portal.AddReviewAsync(
-                    user.Identity!.Name!,
-                    toUser.Username,
-                    request.Direction!.Value,
-                    request.Rating,
-                    request.Comment,
-                    request.Period,
-                    cancellationToken);
-
-                return Results.Created($"/api/v1/reviews/{review.Id}", review);
-            })
-            .WithName("CreateReview")
-            .WithSummary("Submit a review. Locked or unknown periods are rejected by a filter.")
-            .AddEndpointFilter<ValidationEndpointFilter<dtoReview>>()
-            .AddEndpointFilter<LockedPeriodEndpointFilter>()
-            .RequireAuthorization()
-            .RequireRateLimiting(RateLimits.Writes);
+            var review = await portal.AddReviewAsync(
+                user.Identity!.Name!, reviewee.Username, request.Direction!.Value,
+                request.Rating, request.Comment, request.Period, ct);
+            return Results.Created($"/api/v1/reviews/{review.Id}", review);
+        })
+        .AddEndpointFilter<ValidationEndpointFilter<ReviewRequest>>()
+        .AddEndpointFilter<LockedPeriodEndpointFilter>()
+        .RequireRateLimiting(RateLimits.Writes);
 
         return app;
     }
-
-    #endregion
 }

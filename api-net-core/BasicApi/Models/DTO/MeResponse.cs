@@ -1,6 +1,6 @@
-// Module: current-user model
-// Purpose: Current-user projection returned by GET /api/v1/auth/me.
-// Description: Reads the sub, displayName and role claims.
+// Module: MeResponse
+// Purpose: returns the authenticated user profile.
+// Description: part of the appraisal portal API.
 // Original Author: dhairya
 
 namespace BasicApi.Models.DTO;

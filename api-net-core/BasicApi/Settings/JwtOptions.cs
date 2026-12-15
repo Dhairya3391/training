@@ -1,3 +1,8 @@
+// Module: JwtOptions
+// Purpose: defines and validates JWT configuration.
+// Description: part of the appraisal portal API.
+// Original Author: dhairya
+
 using System.ComponentModel.DataAnnotations;
 
 namespace BasicApi.Settings;

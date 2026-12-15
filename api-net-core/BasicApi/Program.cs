@@ -1,13 +1,12 @@
-// Module: application bootstrap
-// Purpose: the minimal hosting model in one file — options, security,
-//   dependency injection, JSON, pipeline order and endpoint mapping.
-// Description: request flow is Kestrel -> middleware -> routing -> controller
-//   or minimal endpoint -> DI services -> MySQL -> response back through the
-//   same pipeline. See docs/guide.md for the topic-by-topic walkthrough.
+// Module: Program
+// Purpose: configures services, middleware and API routes.
+// Description: part of the appraisal portal API.
 // Original Author: dhairya
 
+using System.Globalization;
 using System.Text;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using BasicApi.BAL;
 using BasicApi.DAL;
 using BasicApi.Filters;
@@ -18,6 +17,7 @@ using BasicApi.Models.POCO;
 using BasicApi.Services;
 using BasicApi.Settings;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
@@ -30,7 +30,6 @@ const string CorsPolicy = "portal-web";
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Options pattern: bind, validate, fail fast if Jwt config is broken.
 builder.Services.AddOptions<JwtOptions>()
     .BindConfiguration(JwtOptions.SectionName)
     .ValidateDataAnnotations()
@@ -38,13 +37,11 @@ builder.Services.AddOptions<JwtOptions>()
 
 var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
     ?? throw new InvalidOperationException("The Jwt configuration section is required.");
-if (jwt.Key.Length < 32)
+if (Encoding.UTF8.GetByteCount(jwt.Key) < 32)
 {
-    // shortcut: demo only; real deployments keep the signing key in env vars or user-secrets.
-    throw new InvalidOperationException("Jwt:Key must be at least 32 characters.");
+    throw new InvalidOperationException("Jwt:Key must be at least 32 bytes for HS256.");
 }
-
-// Security: JWT bearer authentication, role policy, CORS.
+// Preserve JWT claim names so role policies read the same claims that login issues.
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -63,8 +60,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ClockSkew = TimeSpan.FromSeconds(30)
         };
     });
-builder.Services.AddAuthorization(options =>
-    options.AddPolicy(Policies.Leads, policy => policy.RequireRole(
+builder.Services.AddAuthorization(options => options.AddPolicy(
+    Policies.Leads,
+    policy => policy.RequireRole(
         nameof(EmployeeRole.TeamLead),
         nameof(EmployeeRole.ProjectLead),
         nameof(EmployeeRole.Architect))));
@@ -75,33 +73,49 @@ builder.Services.AddCors(options => options.AddPolicy(CorsPolicy, policy => poli
     .AllowAnyMethod()
     .WithExposedHeaders(CorrelationIdMiddleware.HeaderName)));
 
-// Rate limiting: fixed window for writes, sliding window for login attempts.
+// Keep writes and login attempts on separate limits because their traffic differs.
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    // Emit a retry time only when the selected limiter can calculate one.
     options.OnRejected = (context, _) =>
     {
-        context.HttpContext.Response.Headers.RetryAfter = "60";
+        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+        {
+            context.HttpContext.Response.Headers.RetryAfter =
+                Math.Ceiling(retryAfter.TotalSeconds).ToString(CultureInfo.InvariantCulture);
+        }
+
         return ValueTask.CompletedTask;
     };
-    options.AddFixedWindowLimiter(RateLimits.Writes, limiter =>
+    options.AddPolicy(RateLimits.Writes, context =>
     {
-        limiter.PermitLimit = 10;
-        limiter.Window = TimeSpan.FromMinutes(1);
-        limiter.QueueLimit = 0;
+        var user = context.User.Identity?.Name;
+        var partition = user ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        return RateLimitPartition.GetFixedWindowLimiter(partition, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 10,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        });
     });
-    options.AddSlidingWindowLimiter(RateLimits.Login, limiter =>
+    options.AddPolicy(RateLimits.Login, context =>
     {
-        limiter.PermitLimit = 5;
-        limiter.Window = TimeSpan.FromMinutes(1);
-        limiter.SegmentsPerWindow = 5;
-        limiter.QueueLimit = 0;
+        var partition = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        return RateLimitPartition.GetSlidingWindowLimiter(partition, _ => new SlidingWindowRateLimiterOptions
+        {
+            PermitLimit = 5,
+            Window = TimeSpan.FromMinutes(1),
+            SegmentsPerWindow = 5,
+            QueueLimit = 0
+        });
     });
 });
+// -----------------------------------------------------------------------------
 
-// Data layer: MySqlConnector for DALCategory, OrmLite for point reads in BAL.
 var connectionString = builder.Configuration.GetConnectionString("Portal")
     ?? throw new InvalidOperationException("ConnectionStrings:Portal is required.");
+// The factory is shared; each database operation opens and disposes its own connection.
 builder.Services.AddSingleton<IDbConnectionFactory>(
     new OrmLiteConnectionFactory(connectionString, MySqlConnectorDialect.Provider));
 builder.Services.AddSingleton<DALCategory>();
@@ -109,25 +123,17 @@ builder.Services.AddScoped<CategoryHelper>();
 builder.Services.AddScoped<BALCategory>();
 builder.Services.AddScoped<DALPortal>();
 
-// Portal data lives in MySQL, so the service and its DAL are scoped.
 builder.Services.AddScoped<PortalService>();
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<LockedPeriodEndpointFilter>();
 
-// DI lifetimes demo, see GET /api/v1/diagnostics/lifetimes.
-builder.Services.AddTransient<TransientProbe>();
-builder.Services.AddScoped<ScopedProbe>();
-builder.Services.AddSingleton<SingletonProbe>();
-
+// MVC and minimal APIs have separate JSON options, so configure both for enum names.
 builder.Services.AddControllers()
-    .AddJsonOptions(options =>
-    {
-        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
-    });
-// Controller model binding uses the Response envelope too, so the category
-// endpoints never switch body shape between manual and automatic 400s.
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
+    // Keep automatic MVC validation errors in the same envelope as category errors.
     options.InvalidModelStateResponseFactory = context =>
     {
         var errors = context.ModelState
@@ -143,21 +149,20 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
         return new BadRequestObjectResult(Response.Fail("Validation failed.", errors));
     };
 });
-// Minimal APIs use a separate JsonOptions object; configure the same enum names.
 builder.Services.ConfigureHttpJsonOptions(options =>
-{
-    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
-});
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
     context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier);
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
+// -----------------------------------------------------------------------------
 
 var app = builder.Build();
 
-// Schema creation is a startup job, not a per-request job. Fail fast with a
-// readable log if MySQL is not running (see docs/guide.md, Local database).
+// Create tables once at startup; sample rows are inserted only by the Development seed route.
 try
 {
     using var scope = app.Services.CreateScope();
@@ -169,21 +174,24 @@ catch (Exception exception)
     app.Logger.LogCritical(exception, "MySQL is not reachable. Start it and check ConnectionStrings:Portal.");
     throw;
 }
+// -----------------------------------------------------------------------------
 
-// Pipeline order: exceptions -> HSTS/HTTPS -> correlation/logging -> CORS ->
-// authentication -> authorization -> rate limiter -> endpoint.
+// This must wrap the rest of the pipeline to format failures from middleware and endpoints.
 app.UseExceptionHandler();
+app.UseForwardedHeaders();
 if (!app.Environment.IsDevelopment())
 {
     app.UseHsts();
+    app.UseHttpsRedirection();
 }
 
-app.UseHttpsRedirection();
 app.UseMiddleware<CorrelationIdMiddleware>();
+// CORS must run before auth so browser preflight requests can complete anonymously.
 app.UseCors(CorsPolicy);
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
+// -----------------------------------------------------------------------------
 
 if (app.Environment.IsDevelopment())
 {
@@ -193,11 +201,9 @@ if (app.Environment.IsDevelopment())
 
 app.MapHealthChecks("/health");
 
-// Attribute routing for the API controllers; conventional routing for HomeController.
 app.MapControllers();
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
 
-// Minimal API group: /api/v1/contributions and /api/v1/reviews.
 app.MapPortalEndpoints();
 
 app.Run();

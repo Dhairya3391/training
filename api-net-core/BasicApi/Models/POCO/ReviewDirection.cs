@@ -1,6 +1,6 @@
-// Module: review direction enum
-// Purpose: Whether a review goes up, down or sideways.
-// Description: Upward = report to lead, Downward = lead to report, Peer = same level.
+// Module: ReviewDirection
+// Purpose: defines the direction of a review.
+// Description: part of the appraisal portal API.
 // Original Author: dhairya
 
 namespace BasicApi.Models.POCO;

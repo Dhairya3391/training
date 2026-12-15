@@ -1,6 +1,10 @@
 @BasicApi_HostAddress = http://localhost:5025
 @token = paste-token-here
 @categoryId = paste-id
+@contributionId = paste-id
+
+### Seed sample rows (Development only)
+POST {{BasicApi_HostAddress}}/api/v1/demo/seed
 
 ### App info (conventional route, shows active environment)
 GET {{BasicApi_HostAddress}}/
@@ -82,20 +86,16 @@ Content-Type: application/json
 DELETE {{BasicApi_HostAddress}}/api/v1/categories/{{categoryId}}
 Authorization: Bearer {{token}}
 
-### Minimal API ping (anonymous)
-GET {{BasicApi_HostAddress}}/api/v1/ping
-
 ### Contributions — list (filter by developer and/or quarter)
 GET {{BasicApi_HostAddress}}/api/v1/contributions?quarter=Q1%20FY27
 Authorization: Bearer {{token}}
 
-### Contributions — create (validation filter + fixed-window rate limit)
+### Contributions — create (identity comes from JWT; validation and rate limit apply)
 POST {{BasicApi_HostAddress}}/api/v1/contributions
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "developer": "ajay",
   "type": "Testing",
   "effort": 2.0,
   "workDate": "2026-06-10",
@@ -108,12 +108,11 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "developer": "x",
   "effort": 0
 }
 
 ### Contributions — delete (Leads only, otherwise 403)
-DELETE {{BasicApi_HostAddress}}/api/v1/contributions/1
+DELETE {{BasicApi_HostAddress}}/api/v1/contributions/{{contributionId}}
 Authorization: Bearer {{token}}
 
 ### Reviews + review periods
@@ -133,7 +132,7 @@ Content-Type: application/json
   "direction": "Upward",
   "rating": 4,
   "comment": "Great help with the appraisal queries.",
-  "period": "Q4 FY26"
+  "period": "Q2 FY27"
 }
 
 ### Review — valid (201; reviewer comes from the token)
@@ -146,30 +145,7 @@ Content-Type: application/json
   "direction": "Upward",
   "rating": 5,
   "comment": "Great help with the appraisal queries.",
-  "period": "Q1 FY27"
-}
-
-### DI lifetimes (call twice: scoped changes per request, singleton does not)
-GET {{BasicApi_HostAddress}}/api/v1/diagnostics/lifetimes
-
-### Request/response facts (with a caller-supplied correlation id)
-GET {{BasicApi_HostAddress}}/api/v1/diagnostics/request
-X-Correlation-ID: demo-42
-
-### JSON — polymorphic events (kind discriminator)
-GET {{BasicApi_HostAddress}}/api/v1/diagnostics/events
-
-### JSON — Utf8JsonWriter stream
-GET {{BasicApi_HostAddress}}/api/v1/diagnostics/json/stream
-
-### JSON — Utf8JsonReader scan
-POST {{BasicApi_HostAddress}}/api/v1/diagnostics/json/scan
-Content-Type: application/json
-
-{
-  "developer": "ajay",
-  "rows": [1, 2],
-  "note": "x"
+  "period": "Q3 FY27"
 }
 
 ### OpenAPI document (Development only)

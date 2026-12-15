@@ -1,6 +1,6 @@
-// Module: review period model
-// Purpose: A review window, e.g. Q4 FY26 (locked) or Q1 FY27 (open).
-// Description: The locked flag drives the 409 in LockedPeriodEndpointFilter.
+// Module: ReviewPeriod
+// Purpose: represents a review window and its lock state.
+// Description: part of the appraisal portal API.
 // Original Author: dhairya
 
 namespace BasicApi.Models.POCO;

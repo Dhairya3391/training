@@ -1,7 +1,6 @@
-// Module: category controller
-// Purpose: HTTP request/response for category CRUD.
-// Description: thin layer: bind, call BALCategory, map Response and status.
-//   No SQL and no validation logic lives here.
+// Module: CLCategoryController
+// Purpose: handles category CRUD requests.
+// Description: part of the appraisal portal API.
 // Original Author: dhairya
 
 using BasicApi.BAL;
@@ -25,7 +24,6 @@ namespace BasicApi.Controllers;
 [Authorize]
 public sealed class CLCategoryController(BALCategory balCategory) : ControllerBase
 {
-    #region Public Methods
 
     /// <summary>GET /api/v1/categories?includeInactive=false</summary>
     [HttpGet]
@@ -54,8 +52,13 @@ public sealed class CLCategoryController(BALCategory balCategory) : ControllerBa
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<ApiResponse>> Create(dtoCategory objDto, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResponse>> Create(CategoryRequest objDto, CancellationToken cancellationToken)
     {
+        if (objDto.Id != 0)
+        {
+            return BadRequest(ApiResponse.Fail("Do not include an id when creating a category."));
+        }
+
         var result = await balCategory.SaveAsync(objDto, cancellationToken);
         return result.StatusCode == StatusCodes.Status201Created
             ? CreatedAtAction(
@@ -74,7 +77,7 @@ public sealed class CLCategoryController(BALCategory balCategory) : ControllerBa
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<ApiResponse>> Update(
         int id,
-        dtoCategory objDto,
+        CategoryRequest objDto,
         CancellationToken cancellationToken)
     {
         if (objDto.Id != 0 && objDto.Id != id)
@@ -99,6 +102,4 @@ public sealed class CLCategoryController(BALCategory balCategory) : ControllerBa
             ? NoContent()
             : StatusCode(result.StatusCode, result.Response);
     }
-
-    #endregion
 }
